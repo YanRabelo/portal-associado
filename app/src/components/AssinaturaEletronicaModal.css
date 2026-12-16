@@ -1,0 +1,192 @@
+.assinatura-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(31, 31, 31, 0.45);
+}
+
+.assinatura-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 48px);
+  background: #fff;
+  border-radius: 48px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.assinatura-modal__close {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.assinatura-modal__close img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.assinatura-modal__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  padding: 80px 48px 40px;
+  box-sizing: border-box;
+}
+
+.assinatura-modal__illustration {
+  position: relative;
+  width: 252px;
+  height: 150px;
+  margin: 0 0 33px;
+  flex-shrink: 0;
+}
+
+.assinatura-modal__illustration-bg {
+  display: block;
+  width: 252px;
+  height: 150px;
+}
+
+.assinatura-modal__illustration-icon {
+  position: absolute;
+  left: 98px;
+  top: 47px;
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+.assinatura-modal__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1f1f1f;
+  text-align: center;
+}
+
+.assinatura-modal__text {
+  margin: 0 0 40px;
+  max-width: 428px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #505050;
+  text-align: center;
+}
+
+.assinatura-modal__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 56px;
+  padding: 12px 32px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.assinatura-modal__cta:hover {
+  background: #0f68d4;
+  border-color: #0f68d4;
+}
+
+.assinatura-modal__cta:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.assinatura-modal__link-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.assinatura-modal__link-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #909090;
+  text-align: center;
+}
+
+.assinatura-modal__link {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+  text-align: center;
+}
+
+.assinatura-modal__link:hover {
+  color: #0f68d4;
+}
+
+.assinatura-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 61px;
+  padding: 20px 24px;
+  box-sizing: border-box;
+  background: rgba(98, 107, 134, 0.08);
+}
+
+.assinatura-modal__footer p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #707070;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .assinatura-modal {
+    border-radius: 24px;
+  }
+
+  .assinatura-modal__close {
+    top: 24px;
+    right: 24px;
+  }
+
+  .assinatura-modal__body {
+    padding: 64px 24px 32px;
+  }
+
+  .assinatura-modal__cta {
+    width: 100%;
+  }
+}

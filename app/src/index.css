@@ -1,0 +1,134 @@
+:root {
+  --color-bg: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-border: #e5e5e5;
+  --color-border-strong: #e0e0e0;
+  --color-divider: #d9d9d9;
+  --color-text: #1f1f1f;
+  --color-text-muted: #626b86;
+  --color-text-subtle: #909090;
+  --color-text-nav: #505050;
+  --color-primary: #187bf0;
+  --color-primary-soft: #e8f2fe;
+  --color-accent: #ff9721;
+  --color-success: #12a150;
+  --color-success-soft: #e7f6ee;
+  --color-warning: #c27803;
+  --color-warning-soft: #fdf3e1;
+  --color-danger: #d92d20;
+  --color-danger-soft: #fdecea;
+  --color-neutral-soft: #f0f1f4;
+  --radius-pill: 100px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font: 'Poppins', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+p {
+  margin: 0;
+}
+
+.acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.acao:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.acao--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.acao--primary:hover {
+  background: #0f68d4;
+  color: #fff;
+}
+
+.acao--icon {
+  width: 32px;
+  padding: 0;
+  color: var(--color-text-muted);
+}
+
+.acao--whatsapp:hover {
+  border-color: #25d366;
+  color: #1da851;
+}
+
+.acao--lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.icon-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+}
+
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+  animation: fade-in 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

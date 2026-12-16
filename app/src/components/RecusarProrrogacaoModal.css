@@ -1,0 +1,184 @@
+.recusar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(31, 31, 31, 0.45);
+}
+
+.recusar-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 48px);
+  background: #fff;
+  border-radius: 48px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.recusar-modal__close {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.recusar-modal__close img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.recusar-modal__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  padding: 80px 48px 48px;
+  box-sizing: border-box;
+}
+
+.recusar-modal__illustration {
+  display: block;
+  width: 252px;
+  height: 150px;
+  margin: 0 0 33px;
+  flex-shrink: 0;
+}
+
+.recusar-modal__title {
+  margin: 0 0 16px;
+  max-width: 480px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1f1f1f;
+  text-align: center;
+}
+
+.recusar-modal__text {
+  margin: 0 0 40px;
+  max-width: 437px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #505050;
+  text-align: center;
+}
+
+.recusar-modal__text strong {
+  font-weight: 600;
+  color: #505050;
+}
+
+.recusar-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.recusar-modal__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.recusar-modal__btn--cancel {
+  width: 200px;
+  padding: 11px 16px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #626b86;
+}
+
+.recusar-modal__btn--cancel:hover {
+  background: #fafafa;
+}
+
+.recusar-modal__btn--confirm {
+  padding: 12px 32px;
+  border: 1px solid #e41e1e;
+  background: #e41e1e;
+  color: #fff;
+}
+
+.recusar-modal__btn--confirm:hover {
+  background: #c91818;
+  border-color: #c91818;
+}
+
+.recusar-modal__btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.recusar-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 61px;
+  padding: 20px 24px;
+  box-sizing: border-box;
+  background: rgba(98, 107, 134, 0.08);
+}
+
+.recusar-modal__footer p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #707070;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .recusar-modal {
+    border-radius: 24px;
+  }
+
+  .recusar-modal__close {
+    top: 24px;
+    right: 24px;
+  }
+
+  .recusar-modal__body {
+    padding: 64px 24px 32px;
+  }
+
+  .recusar-modal__illustration {
+    width: 200px;
+    height: auto;
+  }
+
+  .recusar-modal__actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .recusar-modal__btn--cancel,
+  .recusar-modal__btn--confirm {
+    width: 100%;
+  }
+}

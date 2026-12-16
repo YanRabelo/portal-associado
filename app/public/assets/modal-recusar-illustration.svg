@@ -1,0 +1,19 @@
+<svg width="252" height="150" viewBox="0 0 252 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="126" cy="75" r="75" fill="#FDEDED"/>
+  <!-- left details -->
+  <rect x="35" y="26" width="56" height="14" rx="7" fill="#FDEDED"/>
+  <rect x="21" y="40" width="56" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="0" y="54" width="14" height="14" rx="7" fill="#FDEDED"/>
+  <rect x="18" y="54" width="49" height="14" rx="7" fill="#FDEDED"/>
+  <!-- right details -->
+  <rect x="161" y="82" width="56" height="14" rx="7" fill="#FDEDED"/>
+  <rect x="175" y="96" width="56" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="161" y="110" width="14" height="14" rx="7" fill="#FDEDED"/>
+  <rect x="182" y="110" width="66" height="14" rx="7" fill="#FDEDED"/>
+  <!-- info icon -->
+  <g transform="translate(98 47)">
+    <circle cx="28" cy="28" r="23.333" stroke="#E41E1E" stroke-width="4.667" fill="none"/>
+    <path d="M28 37.333V28" stroke="#E41E1E" stroke-width="4.667" stroke-linecap="round"/>
+    <path d="M28 18.667H28.023" stroke="#E41E1E" stroke-width="4.667" stroke-linecap="round"/>
+  </g>
+</svg>

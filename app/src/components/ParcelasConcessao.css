@@ -1,0 +1,48 @@
+.parcelas {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+
+.parcelas th {
+  height: 40px;
+  padding: 0 16px;
+  background: #fafafa;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.parcelas td {
+  height: 52px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.parcelas tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.parcelas tr:not(.is-pendente) td {
+  color: var(--color-text-muted);
+}
+
+.parcelas .is-right {
+  text-align: right;
+}
+
+.parcelas__numero,
+.parcelas__valor {
+  font-weight: 600;
+}

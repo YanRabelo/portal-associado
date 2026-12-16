@@ -44,7 +44,7 @@
   - `beneficios` contém pelo menos um item de cada situacao (incl. Concluído na 1ª página idealmente)
   - `Etapa` e campo `etapa` em `Beneficio` inalterados
 
-- [ ] **Step 1: Atualizar tipo e lógica de `criarBeneficio`**
+- [x] **Step 1: Atualizar tipo e lógica de `criarBeneficio`**
 
 Em `app/src/data/beneficios.ts`, substituir:
 
@@ -79,7 +79,7 @@ function criarBeneficio(
 }
 ```
 
-- [ ] **Step 2: Ajustar seeds do mock**
+- [x] **Step 2: Ajustar seeds do mock**
 
 Remover `situacao: 'Nova solicitação'` dos seeds (deixar a derivação automática), **exceto** onde quiser forçar um estado.
 
@@ -108,7 +108,7 @@ Resultado esperado no array:
 - vários `Para pagamento` (demais concessões)
 - vários `Aberto` (reembolsos)
 
-- [ ] **Step 3: Verificar TypeScript no pacote app**
+- [x] **Step 3: Verificar TypeScript no pacote app**
 
 Run (cwd `app/`):
 
@@ -134,7 +134,7 @@ Não commitar automaticamente.
 - Consumes: `SituacaoBeneficio` atualizado (`Para pagamento` | `Aberto` | `Concluído`)
 - Produces: `StatusBadge` com tons listagem: Para pagamento→warning (laranja), Aberto→info/azul, Concluído→success (verde); drawers continuam compilando
 
-- [ ] **Step 1: Atualizar mapa de tons em `StatusBadge.tsx`**
+- [x] **Step 1: Atualizar mapa de tons em `StatusBadge.tsx`**
 
 Substituir o arquivo por:
 
@@ -169,7 +169,7 @@ Notas:
 - Labels legados / drawers (`Quitado`, `Em atraso`, `Pago`, opcionalmente `Nova solicitação`/`Ativo`) ficam no mapa para não quebrar `ReembolsoDrawer`.
 - `Concessão` / `Reembolso` podem permanecer no mapa mesmo sem uso na listagem (inofensivo).
 
-- [ ] **Step 2: Garantir CSS dos três tons**
+- [x] **Step 2: Garantir CSS dos três tons**
 
 Em `StatusBadge.css`, confirmar (ou ajustar para estes valores):
 
@@ -206,7 +206,7 @@ Se `--color-primary` / `--color-success` não forem azul/verde claros no tema, u
 
 Não é necessário criar classes novas `status-badge--concessao` para a listagem — Situação usa warning/info/success.
 
-- [ ] **Step 3: Build check**
+- [x] **Step 3: Build check**
 
 Run (cwd `app/`):
 
@@ -230,7 +230,7 @@ Expected: build passa, ou falha só se `MeusBeneficios` ainda tipar situação a
 - Consumes: `Beneficio.situacao` com os 3 valores; `Beneficio.etapa` só para `onParcelas`
 - Produces: tabela com colunas (ação) | Contrato | Benefício | Valor | Saldo | Parcelas | Situação
 
-- [ ] **Step 1: Remover coluna Etapa no cabeçalho e na linha**
+- [x] **Step 1: Remover coluna Etapa no cabeçalho e na linha**
 
 Em `MeusBeneficios.tsx`, no head, trocar:
 
@@ -289,7 +289,7 @@ onParcelas={() => {
 
 Manter o subtítulo de saldo (`a receber` / `a reembolsar`) baseado em `etapa`.
 
-- [ ] **Step 2: Ajustar grid CSS para 7 colunas**
+- [x] **Step 2: Ajustar grid CSS para 7 colunas**
 
 Em `MeusBeneficios.css`, substituir `grid-template-columns` de `.beneficios-grid` (hoje 8 faixas) por:
 
@@ -314,7 +314,7 @@ Em `MeusBeneficios.css`, substituir `grid-template-columns` de `.beneficios-grid
 
 Se existir media query que redefine as mesmas 8 colunas, reduzir para as mesmas 7 faixas.
 
-- [ ] **Step 3: Build + checklist manual**
+- [x] **Step 3: Build + checklist manual**
 
 Run (cwd `app/`):
 
@@ -326,12 +326,12 @@ Expected: sucesso (`tsc -b` + `vite build`).
 
 Checklist manual (`npm run dev` em `app/`):
 
-- [ ] Coluna Etapa ausente no head e nas linhas
-- [ ] Concessão em andamento → badge **Para pagamento** laranja
-- [ ] Reembolso em andamento → badge **Aberto** azul
-- [ ] Item finalizado → badge **Concluído** verde
+- [x] Coluna Etapa ausente no head e nas linhas
+- [x] Concessão em andamento → badge **Para pagamento** laranja
+- [x] Reembolso em andamento → badge **Aberto** azul
+- [x] Item finalizado → badge **Concluído** verde
 - [ ] Menu Parcelas abre drawer certo conforme etapa
-- [ ] Grid/paginação legíveis
+- [x] Grid/paginação legíveis
 
 - [ ] **Step 4: Commit só se o usuário pedir**
 

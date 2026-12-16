@@ -1,0 +1,46 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.status-badge--neutral {
+  color: var(--status-neutral-fg);
+  background: var(--status-neutral-bg);
+}
+
+.status-badge--info {
+  color: var(--status-info-fg);
+  background: var(--status-info-bg);
+}
+
+.status-badge--warning {
+  color: var(--status-warning-fg);
+  background: var(--status-warning-bg);
+}
+
+.status-badge--danger {
+  color: var(--status-danger-fg);
+  background: var(--status-danger-bg);
+}
+
+.status-badge--success {
+  color: var(--status-success-fg);
+  background: var(--status-success-bg);
+}
+
+.status-badge--purple {
+  color: var(--status-purple-fg);
+  background: var(--status-purple-bg);
+}
+
+.status-badge--teal {
+  color: var(--status-teal-fg);
+  background: var(--status-teal-bg);
+}
