@@ -92,7 +92,7 @@
 }
 
 .prorrogacao-efetivada-modal__text strong {
-  font-weight: 500;
+  font-weight: 600;
   color: #1f1f1f;
 }
 
@@ -129,14 +129,14 @@
   background: #fafafa;
 }
 
-.prorrogacao-efetivada-modal__btn--detalhes {
+.prorrogacao-efetivada-modal__btn--parcelas {
   padding: 12px 32px;
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
   color: #fff;
 }
 
-.prorrogacao-efetivada-modal__btn--detalhes:hover {
+.prorrogacao-efetivada-modal__btn--parcelas:hover {
   background: #0f68d4;
   border-color: #0f68d4;
 }
@@ -203,7 +203,7 @@
   }
 
   .prorrogacao-efetivada-modal__btn--fechar,
-  .prorrogacao-efetivada-modal__btn--detalhes {
+  .prorrogacao-efetivada-modal__btn--parcelas {
     width: 100%;
   }
 }

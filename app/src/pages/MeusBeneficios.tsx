@@ -473,9 +473,11 @@ export function MeusBeneficios() {
         <ProrrogacaoEfetivadaModal
           beneficio={beneficioProrrogavel}
           onClose={() => setModalProrrogacaoEfetivada(null)}
-          onDetalhes={() => {
+          onVisualizarParcelas={() => {
+            const b = beneficioProrrogavel
             setModalProrrogacaoEfetivada(null)
-            abrirDetalhesProrrogacao(beneficioProrrogavel)
+            if (b.situacao === 'Concluído' || b.etapa === 'Reembolso') setReembolso(b)
+            else if (b.etapa === 'Concessão') setConcessao(b)
           }}
         />
       )}

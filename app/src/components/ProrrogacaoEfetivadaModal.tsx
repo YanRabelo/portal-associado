@@ -5,10 +5,14 @@ import './ProrrogacaoEfetivadaModal.css'
 type Props = {
   beneficio: Beneficio
   onClose: () => void
-  onDetalhes: () => void
+  onVisualizarParcelas: () => void
 }
 
-export function ProrrogacaoEfetivadaModal({ beneficio, onClose, onDetalhes }: Props) {
+export function ProrrogacaoEfetivadaModal({
+  beneficio,
+  onClose,
+  onVisualizarParcelas,
+}: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -72,16 +76,16 @@ export function ProrrogacaoEfetivadaModal({ beneficio, onClose, onDetalhes }: Pr
             </button>
             <button
               type="button"
-              className="prorrogacao-efetivada-modal__btn prorrogacao-efetivada-modal__btn--detalhes"
-              onClick={onDetalhes}
+              className="prorrogacao-efetivada-modal__btn prorrogacao-efetivada-modal__btn--parcelas"
+              onClick={onVisualizarParcelas}
             >
-              Detalhes da prorrogação
+              Visualizar parcelas
             </button>
           </div>
         </div>
 
         <footer className="prorrogacao-efetivada-modal__footer">
-          <p>*Acompanhe o andamento em Detalhes da prorrogação.</p>
+          <p>*Prorrogação efetivada com sucesso, confira as parcelas.</p>
         </footer>
       </div>
     </div>
