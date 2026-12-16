@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import type { Beneficio } from '../data/beneficios'
+import { useEffect, useMemo } from 'react'
+import type { Beneficio, SituacaoProrrogacao } from '../data/beneficios'
 import './DetalhesProrrogacaoModal.css'
 
 type EtapaStatus = 'concluida' | 'atual' | 'pendente'
@@ -10,33 +10,66 @@ type Etapa = {
   status: EtapaStatus
 }
 
-const ETAPAS: Etapa[] = [
-  {
-    titulo: 'Documentação enviada',
-    descricao: 'Documentação de ausência de renda anexada.',
-    status: 'concluida',
-  },
-  {
-    titulo: 'Carta de Intenção de Prorrogação assinada',
-    descricao: 'Assinatura digital confirmada pelo Mútua Signer.',
-    status: 'concluida',
-  },
-  {
-    titulo: 'Análise da solicitação',
-    descricao: 'A solicitação aguarda análise da Mútua.',
-    status: 'atual',
-  },
-  {
-    titulo: 'Assinatura do Termo Aditivo',
-    descricao: 'Será disponibilizado após a aprovação da solicitação.',
-    status: 'pendente',
-  },
-  {
-    titulo: 'Prorrogação efetivada',
-    descricao: 'O contrato será atualizado após a assinatura do Termo Aditivo.',
-    status: 'pendente',
-  },
-]
+function etapasPorSituacao(situacao: SituacaoProrrogacao | undefined): Etapa[] {
+  const fase: 'analise' | 'termo' | 'efetivada' =
+    situacao === 'efetivada'
+      ? 'efetivada'
+      : situacao === 'aguardando_termo'
+        ? 'termo'
+        : 'analise'
+
+  const status = (ordem: 1 | 2 | 3 | 4 | 5): EtapaStatus => {
+    if (fase === 'efetivada') return 'concluida'
+    if (fase === 'termo') {
+      if (ordem <= 3) return 'concluida'
+      if (ordem === 4) return 'atual'
+      return 'pendente'
+    }
+    // em_analise (e fallback)
+    if (ordem <= 2) return 'concluida'
+    if (ordem === 3) return 'atual'
+    return 'pendente'
+  }
+
+  return [
+    {
+      titulo: 'Documentação enviada',
+      descricao: 'Documentação de ausência de renda anexada.',
+      status: status(1),
+    },
+    {
+      titulo: 'Carta de Intenção de Prorrogação assinada',
+      descricao: 'Assinatura digital confirmada pelo Mútua Signer.',
+      status: status(2),
+    },
+    {
+      titulo: 'Análise da solicitação',
+      descricao:
+        fase === 'analise'
+          ? 'A solicitação aguarda análise da Mútua.'
+          : 'Solicitação analisada e aprovada pela Mútua.',
+      status: status(3),
+    },
+    {
+      titulo: 'Assinatura do Termo Aditivo',
+      descricao:
+        fase === 'analise'
+          ? 'Será disponibilizado após a aprovação da solicitação.'
+          : fase === 'termo'
+            ? 'Termo Aditivo disponível para assinatura no Mútua Signer.'
+            : 'Assinatura digital do Termo Aditivo confirmada.',
+      status: status(4),
+    },
+    {
+      titulo: 'Prorrogação efetivada',
+      descricao:
+        fase === 'efetivada'
+          ? 'O contrato foi atualizado com o novo prazo de parcelas.'
+          : 'O contrato será atualizado após a assinatura do Termo Aditivo.',
+      status: status(5),
+    },
+  ]
+}
 
 type Props = {
   beneficio: Beneficio
@@ -44,6 +77,11 @@ type Props = {
 }
 
 export function DetalhesProrrogacaoModal({ beneficio, onClose }: Props) {
+  const etapas = useMemo(
+    () => etapasPorSituacao(beneficio.prorrogacao?.situacao),
+    [beneficio.prorrogacao?.situacao],
+  )
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -94,7 +132,7 @@ export function DetalhesProrrogacaoModal({ beneficio, onClose }: Props) {
             <p className="detalhes-prorrogacao-track__title">Acompanhamento da solicitação</p>
 
             <ol className="detalhes-prorrogacao-steps">
-              {ETAPAS.map((etapa, index) => (
+              {etapas.map((etapa, index) => (
                 <li
                   key={etapa.titulo}
                   className={`detalhes-prorrogacao-step detalhes-prorrogacao-step--${etapa.status}`}
@@ -138,7 +176,7 @@ export function DetalhesProrrogacaoModal({ beneficio, onClose }: Props) {
                         </>
                       )}
                     </span>
-                    {index < ETAPAS.length - 1 && (
+                    {index < etapas.length - 1 && (
                       <span className="detalhes-prorrogacao-step__line" />
                     )}
                   </div>

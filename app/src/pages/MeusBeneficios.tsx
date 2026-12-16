@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  aplicarProrrogacaoEfetivada,
   beneficios,
   formatarMoeda,
   formatarParcelas,
@@ -17,6 +18,7 @@ import { CancelarSolicitacaoModal } from '../components/CancelarSolicitacaoModal
 import { AssinaturaEletronicaModal } from '../components/AssinaturaEletronicaModal'
 import { DetalhesProrrogacaoModal } from '../components/DetalhesProrrogacaoModal'
 import { SolicitacaoEnviadaModal } from '../components/SolicitacaoEnviadaModal'
+import { ProrrogacaoEfetivadaModal } from '../components/ProrrogacaoEfetivadaModal'
 import { SuccessToast } from '../components/SuccessToast'
 import { SolicitarProrrogacao } from './SolicitarProrrogacao'
 import './MeusBeneficios.css'
@@ -89,6 +91,7 @@ export function MeusBeneficios() {
   const [modalAssinatura, setModalAssinatura] = useState<Beneficio | null>(null)
   const [modalDetalhesProrrogacao, setModalDetalhesProrrogacao] = useState<Beneficio | null>(null)
   const [modalSolicitacaoEnviada, setModalSolicitacaoEnviada] = useState<Beneficio | null>(null)
+  const [modalProrrogacaoEfetivada, setModalProrrogacaoEfetivada] = useState<Beneficio | null>(null)
   const [toastSucesso, setToastSucesso] = useState<string | null>(null)
   const [situacaoProrrogacao, setSituacaoProrrogacao] = useState<SituacaoProrrogacao>(
     () => beneficioProrrogavelBase?.prorrogacao?.situacao ?? 'disponivel',
@@ -100,7 +103,14 @@ export function MeusBeneficios() {
         if (!beneficioProrrogavelBase || b.contrato !== beneficioProrrogavelBase.contrato || !b.prorrogacao) {
           return b
         }
-        return { ...b, prorrogacao: { ...b.prorrogacao, situacao: situacaoProrrogacao } }
+        const comSituacao: Beneficio = {
+          ...b,
+          prorrogacao: { ...b.prorrogacao, situacao: situacaoProrrogacao },
+        }
+        if (situacaoProrrogacao === 'efetivada') {
+          return aplicarProrrogacaoEfetivada(comSituacao)
+        }
+        return comSituacao
       }),
     [situacaoProrrogacao],
   )
@@ -108,7 +118,8 @@ export function MeusBeneficios() {
   const beneficioProrrogavel = beneficiosComEstado.find(
     (b) => b.contrato === beneficioProrrogavelBase?.contrato,
   )
-  const assinaturaPendente = situacaoProrrogacao === 'aguardando_assinatura'
+  const assinaturaCartaPendente = situacaoProrrogacao === 'aguardando_assinatura'
+  const assinaturaTermoPendente = situacaoProrrogacao === 'aguardando_termo'
 
   const total = beneficiosComEstado.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -142,11 +153,25 @@ export function MeusBeneficios() {
   const acessarMutuaSigner = (beneficio: Beneficio) => {
     const link = beneficio.prorrogacao?.linkAssinatura
     if (link) window.open(link, '_blank', 'noopener,noreferrer')
-    setSituacaoProrrogacao('em_analise')
-    setInformativoVisivel(false)
     setModalAssinatura(null)
     setMenuAberto(null)
+
+    if (situacaoProrrogacao === 'aguardando_termo') {
+      setSituacaoProrrogacao('efetivada')
+      setInformativoVisivel(false)
+      setModalProrrogacaoEfetivada(beneficio)
+      return
+    }
+
+    setSituacaoProrrogacao('em_analise')
+    setInformativoVisivel(false)
     setModalSolicitacaoEnviada(beneficio)
+  }
+
+  const fecharSolicitacaoEnviada = () => {
+    setModalSolicitacaoEnviada(null)
+    setSituacaoProrrogacao('aguardando_termo')
+    setInformativoVisivel(true)
   }
 
   const abrirDetalhesProrrogacao = (beneficio: Beneficio) => {
@@ -166,6 +191,13 @@ export function MeusBeneficios() {
     setModalAssinatura(null)
     setModalCancelar(null)
   }
+
+  const beneficioParaDetalhes =
+    modalDetalhesProrrogacao &&
+    beneficioProrrogavel &&
+    modalDetalhesProrrogacao.contrato === beneficioProrrogavel.contrato
+      ? beneficioProrrogavel
+      : modalDetalhesProrrogacao
 
   if (solicitarProrrogacao) {
     return (
@@ -211,9 +243,17 @@ export function MeusBeneficios() {
       </section>
 
       <section className="page-content">
-        {beneficioProrrogavel && informativoVisivel && assinaturaPendente && (
+        {beneficioProrrogavel && informativoVisivel && assinaturaCartaPendente && (
           <AssinaturaPendenteInformativo
             beneficio={beneficioProrrogavel}
+            variant="carta"
+            onAcessarSigner={() => acessarMutuaSigner(beneficioProrrogavel)}
+          />
+        )}
+        {beneficioProrrogavel && informativoVisivel && assinaturaTermoPendente && (
+          <AssinaturaPendenteInformativo
+            beneficio={beneficioProrrogavel}
+            variant="termo"
             onAcessarSigner={() => acessarMutuaSigner(beneficioProrrogavel)}
           />
         )}
@@ -279,7 +319,8 @@ export function MeusBeneficios() {
                     : undefined
                 }
                 onAcessarSigner={
-                  b.prorrogacao?.situacao === 'aguardando_assinatura'
+                  b.prorrogacao?.situacao === 'aguardando_assinatura' ||
+                  b.prorrogacao?.situacao === 'aguardando_termo'
                     ? () => {
                         setMenuAberto(null)
                         acessarMutuaSigner(b)
@@ -288,12 +329,15 @@ export function MeusBeneficios() {
                 }
                 onCancelarSolicitacao={
                   b.prorrogacao?.situacao === 'aguardando_assinatura' ||
-                  b.prorrogacao?.situacao === 'em_analise'
+                  b.prorrogacao?.situacao === 'em_analise' ||
+                  b.prorrogacao?.situacao === 'aguardando_termo'
                     ? () => abrirCancelarSolicitacao(b)
                     : undefined
                 }
                 onDetalhesProrrogacao={
-                  b.prorrogacao?.situacao === 'em_analise'
+                  b.prorrogacao?.situacao === 'em_analise' ||
+                  b.prorrogacao?.situacao === 'aguardando_termo' ||
+                  b.prorrogacao?.situacao === 'efetivada'
                     ? () => abrirDetalhesProrrogacao(b)
                     : undefined
                 }
@@ -408,20 +452,30 @@ export function MeusBeneficios() {
           onAcessarSigner={() => acessarMutuaSigner(modalAssinatura)}
         />
       )}
-      {modalDetalhesProrrogacao && (
+      {beneficioParaDetalhes && (
         <DetalhesProrrogacaoModal
-          beneficio={modalDetalhesProrrogacao}
+          beneficio={beneficioParaDetalhes}
           onClose={() => setModalDetalhesProrrogacao(null)}
         />
       )}
       {modalSolicitacaoEnviada && (
         <SolicitacaoEnviadaModal
           beneficio={modalSolicitacaoEnviada}
-          onClose={() => setModalSolicitacaoEnviada(null)}
+          onClose={fecharSolicitacaoEnviada}
           onDetalhes={() => {
             const beneficio = modalSolicitacaoEnviada
-            setModalSolicitacaoEnviada(null)
+            fecharSolicitacaoEnviada()
             abrirDetalhesProrrogacao(beneficio)
+          }}
+        />
+      )}
+      {modalProrrogacaoEfetivada && beneficioProrrogavel && (
+        <ProrrogacaoEfetivadaModal
+          beneficio={beneficioProrrogavel}
+          onClose={() => setModalProrrogacaoEfetivada(null)}
+          onDetalhes={() => {
+            setModalProrrogacaoEfetivada(null)
+            abrirDetalhesProrrogacao(beneficioProrrogavel)
           }}
         />
       )}
@@ -478,8 +532,11 @@ function BeneficioItem({
   const total = beneficio.parcelas.length
   const situacaoProrrogacao = beneficio.prorrogacao?.situacao
   const elegivelProrrogacao =
-    situacaoProrrogacao === 'disponivel' || situacaoProrrogacao === 'aguardando_assinatura'
-  const assinaturaPendente = situacaoProrrogacao === 'aguardando_assinatura'
+    situacaoProrrogacao === 'disponivel' ||
+    situacaoProrrogacao === 'aguardando_assinatura' ||
+    situacaoProrrogacao === 'aguardando_termo'
+  const assinaturaPendente =
+    situacaoProrrogacao === 'aguardando_assinatura' || situacaoProrrogacao === 'aguardando_termo'
   const tooltipTexto = assinaturaPendente ? 'Assinatura pendente' : 'Prorrogação disponível'
   const infoIcon = assinaturaPendente
     ? '/assets/icon-assinatura-pendente.svg'

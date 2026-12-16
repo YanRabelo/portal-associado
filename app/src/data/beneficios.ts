@@ -8,6 +8,8 @@ export type SituacaoProrrogacao =
   | 'aguardando_assinatura'
   | 'assinatura_concluida'
   | 'em_analise'
+  | 'aguardando_termo'
+  | 'efetivada'
 
 export interface Prorrogacao {
   situacao: SituacaoProrrogacao
@@ -207,3 +209,30 @@ export const formatarMoeda = (valor: number) =>
 
 export const formatarParcelas = (pagas: number, total: number) =>
   `${String(pagas).padStart(2, '0')} de ${String(total).padStart(2, '0')}`
+
+/**
+ * Demo: após assinatura do Termo Aditivo, contrato passa a 12 parcelas com 5 pagas (05 de 12).
+ */
+export function aplicarProrrogacaoEfetivada(beneficio: Beneficio): Beneficio {
+  const valorParcela = beneficio.parcelas[0]?.valor ?? beneficio.valor / 12
+  const parcelas = gerarParcelas(
+    beneficio.etapa,
+    12,
+    valorParcela,
+    [10, 2026],
+    5,
+    () => false,
+    beneficio.etapa === 'Concessão' ? false : true,
+  )
+  const saldo = parcelas
+    .filter((p) => p.situacao !== 'Pago')
+    .reduce((soma, p) => soma + valorTotalParcela(p), 0)
+  return {
+    ...beneficio,
+    parcelas,
+    saldo,
+    prorrogacao: beneficio.prorrogacao
+      ? { ...beneficio.prorrogacao, situacao: 'efetivada' }
+      : beneficio.prorrogacao,
+  }
+}
