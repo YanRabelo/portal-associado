@@ -25,9 +25,9 @@ export function ProrrogacaoInformativo({ beneficio, onSolicitar, onRecusar }: Pr
               por meio do botão &quot;Solicitar prorrogação&quot;.
             </p>
             <p className="prorrogacao-info__prazo">
-              *Caso não haja manifestação até{' '}
-              <strong>{dataLimite ?? 'a data limite'}</strong>, será considerado que você não tem
-              interesse na prorrogação do benefício.
+              Caso não manifeste interesse na prorrogação até{' '}
+              <strong>{dataLimite ?? 'a data limite'}</strong>, o benefício não será prorrogado. Isso
+              não impede o recebimento da última parcela do {beneficio.nome}.
             </p>
           </div>
         </div>
