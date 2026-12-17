@@ -21,8 +21,8 @@ export function ProrrogacaoInformativo({ beneficio, onSolicitar, onRecusar }: Pr
           <div className="prorrogacao-info__texts">
             <p className="prorrogacao-info__text">
               O benefício <strong>{beneficio.nome}</strong>, referente ao contrato nº{' '}
-              <strong>{beneficio.contrato}</strong>, permite a prorrogação. Acesse o contrato e
-              manifeste seu interesse.
+              <strong>{beneficio.contrato}</strong>, permite a prorrogação. Manifeste seu interesse
+              por meio do botão &quot;Solicitar prorrogação&quot;.
             </p>
             <p className="prorrogacao-info__prazo">
               *Caso não haja manifestação até{' '}
