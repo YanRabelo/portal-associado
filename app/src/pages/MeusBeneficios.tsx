@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   aplicarProrrogacaoEfetivada,
   beneficios,
+  dataLimiteProrrogacao,
+  dataReconsiderarProrrogacao,
   formatarMoeda,
   formatarParcelas,
   type Beneficio,
@@ -12,8 +14,8 @@ import { ReembolsoDrawer } from '../components/ReembolsoDrawer'
 import { ConcessaoDrawer } from '../components/ConcessaoDrawer'
 import { ExtratoBeneficio } from '../components/ExtratoBeneficio'
 import { ProrrogacaoInformativo } from '../components/ProrrogacaoInformativo'
-import { AssinaturaPendenteInformativo } from '../components/AssinaturaPendenteInformativo'
 import { RecusarProrrogacaoModal } from '../components/RecusarProrrogacaoModal'
+import { useNotificacoes } from '../context/NotificacoesContext'
 import { CancelarSolicitacaoModal } from '../components/CancelarSolicitacaoModal'
 import { AssinaturaEletronicaModal } from '../components/AssinaturaEletronicaModal'
 import { DetalhesProrrogacaoModal } from '../components/DetalhesProrrogacaoModal'
@@ -42,7 +44,7 @@ const MENU_RECUSAR = {
 } as const
 
 const MENU_SIGNER = {
-  label: 'Acessar Mútua Signer',
+  label: 'Assinar',
   icon: '/assets/icon-menu-signer.svg',
 } as const
 
@@ -55,10 +57,6 @@ const MENU_DETALHES_PRORROGACAO = {
   label: 'Detalhes da prorrogação',
   icon: '/assets/icon-menu-detalhes-prorrogacao.svg',
 } as const
-
-const beneficioProrrogavelBase = beneficios.find(
-  (b) => b.prorrogacao?.situacao === 'disponivel' || b.prorrogacao?.situacao === 'aguardando_assinatura',
-)
 
 const ORDEM_SITUACAO = {
   Aberto: 0,
@@ -77,6 +75,7 @@ function abrirContratoPdf() {
 }
 
 export function MeusBeneficios() {
+  const { setNotificacoes, registerSelecionar } = useNotificacoes()
   const [menuAberto, setMenuAberto] = useState<string | null>(null)
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(10)
   const [page, setPage] = useState(1)
@@ -84,8 +83,7 @@ export function MeusBeneficios() {
   const [concessao, setConcessao] = useState<Beneficio | null>(null)
   const [extrato, setExtrato] = useState<Beneficio | null>(null)
   const [solicitarProrrogacao, setSolicitarProrrogacao] = useState<Beneficio | null>(null)
-  const [informativoVisivel, setInformativoVisivel] = useState(true)
-  const [recusouProrrogacao, setRecusouProrrogacao] = useState(false)
+  const [contratosRecusados, setContratosRecusados] = useState<string[]>([])
   const [modalRecusar, setModalRecusar] = useState<Beneficio | null>(null)
   const [modalCancelar, setModalCancelar] = useState<Beneficio | null>(null)
   const [modalAssinatura, setModalAssinatura] = useState<Beneficio | null>(null)
@@ -93,33 +91,135 @@ export function MeusBeneficios() {
   const [modalSolicitacaoEnviada, setModalSolicitacaoEnviada] = useState<Beneficio | null>(null)
   const [modalProrrogacaoEfetivada, setModalProrrogacaoEfetivada] = useState<Beneficio | null>(null)
   const [toastSucesso, setToastSucesso] = useState<string | null>(null)
-  const [situacaoProrrogacao, setSituacaoProrrogacao] = useState<SituacaoProrrogacao>(
-    () => beneficioProrrogavelBase?.prorrogacao?.situacao ?? 'disponivel',
+  const [situacoesProrrogacao, setSituacoesProrrogacao] = useState<
+    Record<string, SituacaoProrrogacao>
+  >(() =>
+    Object.fromEntries(
+      beneficios
+        .filter((b) => b.prorrogacao)
+        .map((b) => [b.contrato, b.prorrogacao!.situacao]),
+    ),
   )
+
+  const atualizarSituacaoProrrogacao = (contrato: string, situacao: SituacaoProrrogacao) => {
+    setSituacoesProrrogacao((prev) => ({ ...prev, [contrato]: situacao }))
+  }
 
   const beneficiosComEstado = useMemo(
     () =>
       beneficiosOrdenados.map((b) => {
-        if (!beneficioProrrogavelBase || b.contrato !== beneficioProrrogavelBase.contrato || !b.prorrogacao) {
-          return b
-        }
+        if (!b.prorrogacao) return b
+        const situacao = situacoesProrrogacao[b.contrato] ?? b.prorrogacao.situacao
         const comSituacao: Beneficio = {
           ...b,
-          prorrogacao: { ...b.prorrogacao, situacao: situacaoProrrogacao },
+          prorrogacao: { ...b.prorrogacao, situacao },
         }
-        if (situacaoProrrogacao === 'efetivada') {
+        if (situacao === 'efetivada') {
           return aplicarProrrogacaoEfetivada(comSituacao)
         }
         return comSituacao
       }),
-    [situacaoProrrogacao],
+    [situacoesProrrogacao],
   )
 
-  const beneficioProrrogavel = beneficiosComEstado.find(
-    (b) => b.contrato === beneficioProrrogavelBase?.contrato,
+  const beneficiosAssinaturaCarta = useMemo(
+    () =>
+      beneficiosComEstado.filter((b) => b.prorrogacao?.situacao === 'aguardando_assinatura'),
+    [beneficiosComEstado],
   )
-  const assinaturaCartaPendente = situacaoProrrogacao === 'aguardando_assinatura'
-  const assinaturaTermoPendente = situacaoProrrogacao === 'aguardando_termo'
+  const beneficiosAssinaturaTermo = useMemo(
+    () => beneficiosComEstado.filter((b) => b.prorrogacao?.situacao === 'aguardando_termo'),
+    [beneficiosComEstado],
+  )
+
+  const beneficiosDisponiveis = useMemo(
+    () =>
+      beneficiosComEstado.filter(
+        (b) =>
+          b.prorrogacao?.situacao === 'disponivel' &&
+          !contratosRecusados.includes(b.contrato),
+      ),
+    [beneficiosComEstado, contratosRecusados],
+  )
+
+  const contratosDisponiveis = useMemo(
+    () => beneficiosDisponiveis.map((b) => b.contrato),
+    [beneficiosDisponiveis],
+  )
+
+  useEffect(() => {
+    const itens: {
+      id: string
+      contrato: string
+      nome: string
+      variant: 'carta' | 'termo' | 'disponivel'
+      dataLimite: string | null
+      data: string | null
+      historica?: boolean
+    }[] = []
+
+    const pushDisponivel = (
+      b: (typeof beneficiosComEstado)[number],
+      historica = false,
+    ) => {
+      itens.push({
+        id: `disponivel-${b.contrato}`,
+        contrato: b.contrato,
+        nome: b.nome,
+        variant: 'disponivel',
+        dataLimite: dataReconsiderarProrrogacao(b),
+        data: b.prorrogacao?.notificadoEm ?? null,
+        historica,
+      })
+    }
+
+    // Termo primeiro (nova); etapas anteriores ficam abaixo como já vistas.
+    for (const b of beneficiosAssinaturaTermo) {
+      itens.push({
+        id: `termo-${b.contrato}`,
+        contrato: b.contrato,
+        nome: b.nome,
+        variant: 'termo',
+        dataLimite: dataLimiteProrrogacao(b),
+        data: b.prorrogacao?.notificadoEm ?? null,
+      })
+      itens.push({
+        id: `carta-${b.contrato}`,
+        contrato: b.contrato,
+        nome: b.nome,
+        variant: 'carta',
+        dataLimite: dataReconsiderarProrrogacao(b),
+        data: b.prorrogacao?.notificadoEm ?? null,
+        historica: true,
+      })
+      pushDisponivel(b, true)
+    }
+
+    for (const b of beneficiosAssinaturaCarta) {
+      itens.push({
+        id: `carta-${b.contrato}`,
+        contrato: b.contrato,
+        nome: b.nome,
+        variant: 'carta',
+        dataLimite: dataReconsiderarProrrogacao(b),
+        data: b.prorrogacao?.notificadoEm ?? null,
+      })
+      // Mantém a notificação de disponível como visualizada (não some ao avançar).
+      pushDisponivel(b, true)
+    }
+
+    // Uma notificação por contrato ainda elegível à prorrogação.
+    for (const b of beneficiosDisponiveis) {
+      pushDisponivel(b, false)
+    }
+
+    setNotificacoes(itens)
+  }, [
+    beneficiosAssinaturaCarta,
+    beneficiosAssinaturaTermo,
+    beneficiosDisponiveis,
+    setNotificacoes,
+  ])
 
   const total = beneficiosComEstado.length
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -127,14 +227,102 @@ export function MeusBeneficios() {
   const start = (pageSafe - 1) * pageSize
   const lista = beneficiosComEstado.slice(start, start + pageSize)
 
+  const listagemRef = useRef<HTMLDivElement>(null)
+  const [contratosDestacados, setContratosDestacados] = useState<string[]>([])
+
   const irPara = (p: number) => setPage(Math.min(totalPages, Math.max(1, p)))
+
+  const focarContratoNaListagem = (contrato: string) => {
+    const idx = beneficiosComEstado.findIndex((b) => b.contrato === contrato)
+    if (idx >= 0) {
+      setPage(Math.floor(idx / pageSize) + 1)
+    }
+    setContratosDestacados([contrato])
+    window.setTimeout(() => {
+      const alvo =
+        document.getElementById(`beneficio-row-${contrato}`) ?? listagemRef.current
+      alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 80)
+    window.setTimeout(() => setContratosDestacados([]), 2800)
+  }
+
+  const verNaListagem = () => {
+    if (contratosDisponiveis.length === 0) return
+    const primeiro = contratosDisponiveis[0]
+    const idx = beneficiosComEstado.findIndex((b) => b.contrato === primeiro)
+    if (idx >= 0) {
+      setPage(Math.floor(idx / pageSize) + 1)
+    }
+    setContratosDestacados(contratosDisponiveis)
+    window.setTimeout(() => {
+      const alvo =
+        document.getElementById(`beneficio-row-${primeiro}`) ?? listagemRef.current
+      alvo?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 50)
+    window.setTimeout(() => setContratosDestacados([]), 2800)
+  }
+
+  useEffect(() => {
+    registerSelecionar((item) => {
+      const beneficio = beneficiosComEstado.find((b) => b.contrato === item.contrato)
+      if (!beneficio) return
+
+      // Garante a listagem visível para abrir o fluxo (não só marcar como lida).
+      setSolicitarProrrogacao(null)
+      setExtrato(null)
+      setMenuAberto(null)
+      setModalRecusar(null)
+      setModalCancelar(null)
+      setModalDetalhesProrrogacao(null)
+      setModalSolicitacaoEnviada(null)
+      setModalProrrogacaoEfetivada(null)
+
+      const situacao = beneficio.prorrogacao?.situacao
+
+      // Mesmo padrão da assinatura: marca como lida (no context) e abre o fluxo,
+      // sem remover a notificação da lista.
+      if (item.variant === 'disponivel') {
+        if (situacao === 'disponivel') {
+          focarContratoNaListagem(beneficio.contrato)
+          setSolicitarProrrogacao(beneficio)
+          return
+        }
+        focarContratoNaListagem(beneficio.contrato)
+        if (situacao === 'aguardando_assinatura' || situacao === 'aguardando_termo') {
+          setModalAssinatura(beneficio)
+          return
+        }
+        setModalDetalhesProrrogacao(beneficio)
+        return
+      }
+
+      focarContratoNaListagem(beneficio.contrato)
+
+      if (situacao === 'aguardando_assinatura' || situacao === 'aguardando_termo') {
+        setModalAssinatura(beneficio)
+        return
+      }
+
+      if (
+        situacao === 'em_analise' ||
+        situacao === 'efetivada' ||
+        situacao === 'assinatura_concluida'
+      ) {
+        setModalDetalhesProrrogacao(beneficio)
+      }
+    })
+  }, [beneficiosComEstado, pageSize, registerSelecionar])
+
   const abrirRecusar = (beneficio: Beneficio) => {
     setMenuAberto(null)
     setModalRecusar(beneficio)
   }
   const confirmarRecusa = () => {
-    setRecusouProrrogacao(true)
-    setInformativoVisivel(false)
+    if (modalRecusar) {
+      setContratosRecusados((prev) =>
+        prev.includes(modalRecusar.contrato) ? prev : [...prev, modalRecusar.contrato],
+      )
+    }
     setModalRecusar(null)
   }
   const abrirSolicitarProrrogacao = (beneficio: Beneficio) => {
@@ -144,8 +332,7 @@ export function MeusBeneficios() {
 
   const continuarParaAssinatura = (beneficio: Beneficio) => {
     setSolicitarProrrogacao(null)
-    setSituacaoProrrogacao('aguardando_assinatura')
-    setInformativoVisivel(true)
+    atualizarSituacaoProrrogacao(beneficio.contrato, 'aguardando_assinatura')
     setModalAssinatura(beneficio)
     setToastSucesso('Carta de intenção pronta para assinatura.')
   }
@@ -156,27 +343,40 @@ export function MeusBeneficios() {
     setModalAssinatura(null)
     setMenuAberto(null)
 
-    if (situacaoProrrogacao === 'aguardando_termo') {
-      setSituacaoProrrogacao('efetivada')
-      setInformativoVisivel(false)
+    const situacaoAtual =
+      situacoesProrrogacao[beneficio.contrato] ?? beneficio.prorrogacao?.situacao
+
+    if (situacaoAtual === 'aguardando_termo') {
+      atualizarSituacaoProrrogacao(beneficio.contrato, 'efetivada')
       setModalProrrogacaoEfetivada(beneficio)
       return
     }
 
-    setSituacaoProrrogacao('em_analise')
-    setInformativoVisivel(false)
+    atualizarSituacaoProrrogacao(beneficio.contrato, 'em_analise')
     setModalSolicitacaoEnviada(beneficio)
   }
 
   const fecharSolicitacaoEnviada = () => {
+    // Mantém em_analise: etapa atual = "Análise da solicitação".
     setModalSolicitacaoEnviada(null)
-    setSituacaoProrrogacao('aguardando_termo')
-    setInformativoVisivel(true)
   }
 
   const abrirDetalhesProrrogacao = (beneficio: Beneficio) => {
     setMenuAberto(null)
     setModalDetalhesProrrogacao(beneficio)
+  }
+
+  const fecharDetalhesProrrogacao = () => {
+    const contrato = modalDetalhesProrrogacao?.contrato
+    const situacaoAtual = contrato
+      ? situacoesProrrogacao[contrato] ??
+        beneficiosComEstado.find((b) => b.contrato === contrato)?.prorrogacao?.situacao
+      : undefined
+    setModalDetalhesProrrogacao(null)
+    // Demo: ao sair dos detalhes em análise, libera o Termo Aditivo.
+    if (contrato && situacaoAtual === 'em_analise') {
+      atualizarSituacaoProrrogacao(contrato, 'aguardando_termo')
+    }
   }
 
   const abrirCancelarSolicitacao = (beneficio: Beneficio) => {
@@ -185,19 +385,20 @@ export function MeusBeneficios() {
   }
 
   const confirmarCancelarSolicitacao = () => {
-    setSituacaoProrrogacao('disponivel')
-    setInformativoVisivel(false)
-    setRecusouProrrogacao(true)
+    if (modalCancelar) {
+      atualizarSituacaoProrrogacao(modalCancelar.contrato, 'disponivel')
+      setContratosRecusados((prev) =>
+        prev.includes(modalCancelar.contrato) ? prev : [...prev, modalCancelar.contrato],
+      )
+    }
     setModalAssinatura(null)
     setModalCancelar(null)
   }
 
-  const beneficioParaDetalhes =
-    modalDetalhesProrrogacao &&
-    beneficioProrrogavel &&
-    modalDetalhesProrrogacao.contrato === beneficioProrrogavel.contrato
-      ? beneficioProrrogavel
-      : modalDetalhesProrrogacao
+  const beneficioParaDetalhes = modalDetalhesProrrogacao
+    ? (beneficiosComEstado.find((b) => b.contrato === modalDetalhesProrrogacao.contrato) ??
+      modalDetalhesProrrogacao)
+    : null
 
   if (solicitarProrrogacao) {
     return (
@@ -243,32 +444,14 @@ export function MeusBeneficios() {
       </section>
 
       <section className="page-content">
-        {beneficioProrrogavel && informativoVisivel && assinaturaCartaPendente && (
-          <AssinaturaPendenteInformativo
-            beneficio={beneficioProrrogavel}
-            variant="carta"
-            onAcessarSigner={() => acessarMutuaSigner(beneficioProrrogavel)}
-          />
-        )}
-        {beneficioProrrogavel && informativoVisivel && assinaturaTermoPendente && (
-          <AssinaturaPendenteInformativo
-            beneficio={beneficioProrrogavel}
-            variant="termo"
-            onAcessarSigner={() => acessarMutuaSigner(beneficioProrrogavel)}
-          />
-        )}
-        {beneficioProrrogavel &&
-          informativoVisivel &&
-          situacaoProrrogacao === 'disponivel' &&
-          !recusouProrrogacao && (
+        {contratosDisponiveis.length > 0 && (
           <ProrrogacaoInformativo
-            beneficio={beneficioProrrogavel}
-            onSolicitar={() => abrirSolicitarProrrogacao(beneficioProrrogavel)}
-            onRecusar={() => abrirRecusar(beneficioProrrogavel)}
+            contratos={contratosDisponiveis}
+            onVerNaListagem={verNaListagem}
           />
         )}
 
-        <div className="beneficios-card">
+        <div className="beneficios-card" ref={listagemRef}>
           <h2 className="beneficios-card__title">Listagem dos benefícios</h2>
 
           <div className="beneficios-table">
@@ -286,6 +469,7 @@ export function MeusBeneficios() {
               <BeneficioItem
                 key={b.contrato}
                 beneficio={b}
+                destacado={contratosDestacados.includes(b.contrato)}
                 menuAberto={menuAberto === b.contrato}
                 onToggleMenu={() =>
                   setMenuAberto((atual) => (atual === b.contrato ? null : b.contrato))
@@ -309,12 +493,14 @@ export function MeusBeneficios() {
                     : undefined
                 }
                 onSolicitarProrrogacao={
-                  b.prorrogacao?.situacao === 'disponivel'
+                  b.prorrogacao?.situacao === 'disponivel' &&
+                  !contratosRecusados.includes(b.contrato)
                     ? () => abrirSolicitarProrrogacao(b)
                     : undefined
                 }
                 onRecusarProrrogacao={
-                  b.prorrogacao?.situacao === 'disponivel' && !recusouProrrogacao
+                  b.prorrogacao?.situacao === 'disponivel' &&
+                  !contratosRecusados.includes(b.contrato)
                     ? () => abrirRecusar(b)
                     : undefined
                 }
@@ -455,7 +641,7 @@ export function MeusBeneficios() {
       {beneficioParaDetalhes && (
         <DetalhesProrrogacaoModal
           beneficio={beneficioParaDetalhes}
-          onClose={() => setModalDetalhesProrrogacao(null)}
+          onClose={fecharDetalhesProrrogacao}
         />
       )}
       {modalSolicitacaoEnviada && (
@@ -464,17 +650,24 @@ export function MeusBeneficios() {
           onClose={fecharSolicitacaoEnviada}
           onDetalhes={() => {
             const beneficio = modalSolicitacaoEnviada
-            fecharSolicitacaoEnviada()
+            setModalSolicitacaoEnviada(null)
             abrirDetalhesProrrogacao(beneficio)
           }}
         />
       )}
-      {modalProrrogacaoEfetivada && beneficioProrrogavel && (
+      {modalProrrogacaoEfetivada && (
         <ProrrogacaoEfetivadaModal
-          beneficio={beneficioProrrogavel}
+          beneficio={
+            beneficiosComEstado.find(
+              (b) => b.contrato === modalProrrogacaoEfetivada.contrato,
+            ) ?? modalProrrogacaoEfetivada
+          }
           onClose={() => setModalProrrogacaoEfetivada(null)}
           onVisualizarParcelas={() => {
-            const b = beneficioProrrogavel
+            const b =
+              beneficiosComEstado.find(
+                (item) => item.contrato === modalProrrogacaoEfetivada.contrato,
+              ) ?? modalProrrogacaoEfetivada
             setModalProrrogacaoEfetivada(null)
             if (b.situacao === 'Concluído' || b.etapa === 'Reembolso') setReembolso(b)
             else if (b.etapa === 'Concessão') setConcessao(b)
@@ -500,6 +693,7 @@ function paginasVisiveis(atual: number, totalPages: number): (number | '…')[] 
 
 function BeneficioItem({
   beneficio,
+  destacado = false,
   menuAberto,
   onToggleMenu,
   onCloseMenu,
@@ -513,6 +707,7 @@ function BeneficioItem({
   onDetalhesProrrogacao,
 }: {
   beneficio: Beneficio
+  destacado?: boolean
   menuAberto: boolean
   onToggleMenu: () => void
   onCloseMenu: () => void
@@ -539,7 +734,12 @@ function BeneficioItem({
     situacaoProrrogacao === 'aguardando_termo'
   const assinaturaPendente =
     situacaoProrrogacao === 'aguardando_assinatura' || situacaoProrrogacao === 'aguardando_termo'
-  const tooltipTexto = assinaturaPendente ? 'Assinatura pendente' : 'Prorrogação disponível'
+  const tooltipTexto =
+    situacaoProrrogacao === 'aguardando_assinatura'
+      ? 'Assinatura da Carta de Intenção pendente'
+      : situacaoProrrogacao === 'aguardando_termo'
+        ? 'Assinatura do Termo Aditivo pendente'
+        : 'Prorrogação disponível'
   const infoIcon = assinaturaPendente
     ? '/assets/icon-assinatura-pendente.svg'
     : '/assets/icon-info.svg'
@@ -554,7 +754,10 @@ function BeneficioItem({
   }, [menuAberto, onCloseMenu])
 
   return (
-    <div className="beneficio">
+    <div
+      className={`beneficio${destacado ? ' is-destacado' : ''}`}
+      id={`beneficio-row-${beneficio.contrato}`}
+    >
       <div className="beneficios-grid beneficio__row" role="row">
         <div className="beneficio__menu" ref={menuRef}>
           <button

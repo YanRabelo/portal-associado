@@ -72,7 +72,7 @@ export function AssinaturaPendenteInformativo({
             className="assinatura-pendente-info__btn"
             onClick={onAcessarSigner}
           >
-            Acessar Mútua Signer
+            Assinar
           </button>
         </div>
       </div>

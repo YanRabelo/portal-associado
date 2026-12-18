@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { formatarMoeda, valorTotalParcela, type Parcela } from '../data/beneficios'
+import { formatarMoeda, valorTotalLote, valorTotalParcela, type Parcela } from '../data/beneficios'
+import { formatarIntervaloParcelas } from '../utils/selecaoParcelas'
 import './PagamentoModal.css'
 
 export type TipoPagamento = 'pix' | 'boleto'
@@ -7,18 +8,40 @@ export type TipoPagamento = 'pix' | 'boleto'
 export function PagamentoModal({
   tipo,
   parcela,
+  parcelas,
   contrato,
   onClose,
   onToast,
 }: {
   tipo: TipoPagamento
-  parcela: Parcela
+  /** Pagamento individual (legado). */
+  parcela?: Parcela
+  /** Pagamento em lote. */
+  parcelas?: Parcela[]
   contrato: string
   onClose: () => void
   onToast: (msg: string) => void
 }) {
+  const lote = parcelas && parcelas.length > 0 ? parcelas : parcela ? [parcela] : []
   const digitos = contrato.replace(/\D/g, '')
-  const valorPagar = valorTotalParcela(parcela)
+  const valorPagar =
+    lote.length > 1
+      ? valorTotalLote(lote)
+      : lote[0]
+        ? valorTotalParcela(lote[0])
+        : 0
+  const numeros = lote.map((p) => p.numero).sort((a, b) => a - b)
+  const intervalo = formatarIntervaloParcelas(numeros)
+  const rotuloParcelas =
+    numeros.length === 0
+      ? ''
+      : numeros.length === 1
+        ? `Parcela ${intervalo}`
+        : `Parcelas ${
+            numeros.length === 2
+              ? `${String(numeros[0]).padStart(2, '0')} a ${String(numeros[1]).padStart(2, '0')}`
+              : intervalo
+          }`
   const codigo =
     tipo === 'pix'
       ? `00020126580014BR.GOV.BCB.PIX0136cobranca-demonstrativa-mutua5204000053039865406${valorPagar
@@ -62,7 +85,8 @@ export function PagamentoModal({
               {tipo === 'pix' ? 'Pagar com Pix' : 'Boleto bancário'}
             </h2>
             <p>
-              Contrato {contrato} · Parcela {parcela.numero} · Vencimento {parcela.data}
+              Contrato {contrato}
+              {rotuloParcelas ? ` · ${rotuloParcelas}` : ''}
             </p>
           </div>
           <button

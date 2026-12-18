@@ -35,7 +35,7 @@ export function DetalhesValorModal({
         <header className="detalhes-modal__header">
           <div>
             <h2 id="detalhes-titulo">Detalhes do valor</h2>
-            <p>Visualize as informações da composição do valor</p>
+            <p>Vencimento: {parcela.data}</p>
           </div>
           <button type="button" className="detalhes-modal__close" aria-label="Fechar" onClick={onClose}>
             <img src="/assets/icon-close-modal.svg" alt="" width={20} height={20} />

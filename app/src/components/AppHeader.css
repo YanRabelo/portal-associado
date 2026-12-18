@@ -112,6 +112,7 @@
 .app-header__icons {
   display: flex;
   gap: 12px;
+  align-items: center;
 }
 
 .icon-circle {
@@ -123,6 +124,231 @@
   border: 0;
   background: none;
   overflow: visible;
+}
+
+.notificacoes {
+  position: relative;
+}
+
+.notificacoes__trigger {
+  position: relative;
+}
+
+.notificacoes__badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f94200;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.notificacoes__painel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 40;
+  width: min(400px, calc(100vw - 32px));
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(31, 31, 31, 0.16);
+  overflow: hidden;
+}
+
+.notificacoes__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notificacoes__header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.notificacoes__marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.notificacoes__marcar:hover {
+  text-decoration: underline;
+}
+
+.notificacoes__corpo {
+  max-height: min(440px, 60vh);
+  overflow-y: auto;
+}
+
+.notificacoes__vazio {
+  margin: 0;
+  padding: 24px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.notificacoes__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificacoes__item {
+  display: grid;
+  grid-template-columns: 10px 40px minmax(0, 1fr);
+  align-items: flex-start;
+  column-gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notificacoes__lista li:last-child .notificacoes__item {
+  border-bottom: 0;
+}
+
+.notificacoes__item:hover {
+  background: #fafafa;
+}
+
+.notificacoes__item-status {
+  display: grid;
+  place-items: center;
+  width: 10px;
+  padding-top: 16px;
+}
+
+.notificacoes__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f94200;
+}
+
+.notificacoes__item-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(249, 66, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.notificacoes__item.is-disponivel:not(.is-lida) .notificacoes__item-icon {
+  background: rgba(24, 123, 240, 0.1);
+}
+
+.notificacoes__item.is-disponivel:not(.is-lida) .notificacoes__dot {
+  background: #187bf0;
+}
+
+.notificacoes__item.is-disponivel:not(.is-lida) .notificacoes__item-prazo {
+  color: #187bf0;
+}
+
+/* Estado lido — mesmo padrão visual para todos os tipos */
+.notificacoes__item.is-lida {
+  opacity: 0.7;
+}
+
+.notificacoes__item.is-lida .notificacoes__item-icon {
+  background: #f3f3f3;
+}
+
+.notificacoes__item.is-lida .notificacoes__item-icon img {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.notificacoes__item.is-lida .notificacoes__item-title {
+  font-weight: 600;
+  color: #505050;
+}
+
+.notificacoes__item.is-lida .notificacoes__item-prazo {
+  color: #8a8a8a;
+}
+
+.notificacoes__item-icon img {
+  display: block;
+}
+
+.notificacoes__item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.notificacoes__item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notificacoes__item-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1f1f1f;
+}
+
+.notificacoes__item-data {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #8a8a8a;
+  white-space: nowrap;
+}
+
+.notificacoes__item-meta {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #707070;
+}
+
+.notificacoes__item-prazo {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #f94200;
 }
 
 .cta-button {

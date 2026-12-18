@@ -11,6 +11,7 @@ type Props = {
 export function AssinaturaEletronicaModal({ beneficio, onClose, onAcessarSigner }: Props) {
   const linkAssinatura =
     beneficio.prorrogacao?.linkAssinatura ?? 'https://mutuasigner.com/ABC123XYZ'
+  const isTermo = beneficio.prorrogacao?.situacao === 'aguardando_termo'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -59,10 +60,12 @@ export function AssinaturaEletronicaModal({ beneficio, onClose, onAcessarSigner 
           </div>
 
           <h2 id="assinatura-eletronica-titulo" className="assinatura-modal__title">
-            Assine sua Carta de Intenção
+            {isTermo ? 'Assine seu Termo Aditivo' : 'Assine sua Carta de Intenção'}
           </h2>
           <p className="assinatura-modal__text">
-            Para concluir esta etapa, realize a assinatura digital na plataforma Mútua Signer.
+            {isTermo
+              ? 'Para efetivar a prorrogação, realize a assinatura digital do Termo Aditivo.'
+              : 'Para enviar a solicitação de prorrogação, realize a assinatura digital do documento.'}
           </p>
 
           <button
@@ -70,7 +73,7 @@ export function AssinaturaEletronicaModal({ beneficio, onClose, onAcessarSigner 
             className="assinatura-modal__cta"
             onClick={onAcessarSigner}
           >
-            Acessar Mútua Signer
+            Assinar
           </button>
 
           <div className="assinatura-modal__link-block">

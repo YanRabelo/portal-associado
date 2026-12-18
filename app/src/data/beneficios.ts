@@ -20,6 +20,8 @@ export interface Prorrogacao {
   prazoLimite: string
 }
 
+export type FormaPagamentoParcela = 'pix' | 'boleto' | 'desconto_folha'
+
 export interface Parcela {
   numero: number
   data: string
@@ -32,6 +34,8 @@ export interface Parcela {
   descontoEmFolha: boolean
   /** Data de pagamento; null quando ainda não pago. */
   pagamento: string | null
+  /** Meio usado no pagamento (parcelas quitadas). */
+  formaPagamento: FormaPagamentoParcela | null
 }
 
 export interface Beneficio {
@@ -61,6 +65,16 @@ function gerarParcelas(
   return Array.from({ length: total }, (_, i) => {
     const vencimento = new Date(ano, mes - 1 + i, 10)
     const pago = i < pagas
+    const emFolha = etapa === 'Reembolso' && descontoEmFolha(i + 1)
+    const formaPagamento: FormaPagamentoParcela | null = !pago
+      ? null
+      : emFolha
+        ? 'desconto_folha'
+        : etapa === 'Reembolso'
+          ? i % 2 === 0
+            ? 'pix'
+            : 'boleto'
+          : null
     return {
       numero: i + 1,
       data: vencimento.toLocaleDateString('pt-BR'),
@@ -73,16 +87,45 @@ function gerarParcelas(
       multa: 0,
       juros: 0,
       desconto: 0,
-      descontoEmFolha: etapa === 'Reembolso' && descontoEmFolha(i + 1),
+      descontoEmFolha: emFolha,
       pagamento: pago
         ? new Date(ano, mes - 1 + i, 20 - (i % 5)).toLocaleDateString('pt-BR')
         : null,
+      formaPagamento,
     }
   })
 }
 
 export const valorTotalParcela = (parcela: Parcela) =>
   parcela.valor + parcela.correcao + parcela.multa + parcela.juros - parcela.desconto
+
+/**
+ * Demo: ao antecipar 2+ parcelas em lote, aplica desconto de 50% sobre a correção
+ * das parcelas além da primeira (abate o custo de correção futura).
+ */
+export function descontoAntecipacaoLote(parcelas: Parcela[]): number {
+  const ordenadas = [...parcelas].sort((a, b) => a.numero - b.numero)
+  const descontoBase = ordenadas.reduce((s, p) => s + p.desconto, 0)
+  if (ordenadas.length <= 1) return descontoBase
+
+  const correcaoAntecipadas = ordenadas.slice(1).reduce((s, p) => s + p.correcao, 0)
+  const descontoAntecipacao = Math.round(correcaoAntecipadas * 0.5 * 100) / 100
+  return Math.round((descontoBase + descontoAntecipacao) * 100) / 100
+}
+
+export function resumoValoresLote(parcelas: Parcela[]) {
+  const valor = parcelas.reduce((s, p) => s + p.valor, 0)
+  const correcao = parcelas.reduce((s, p) => s + p.correcao, 0)
+  const multa = parcelas.reduce((s, p) => s + p.multa, 0)
+  const juros = parcelas.reduce((s, p) => s + p.juros, 0)
+  const desconto = descontoAntecipacaoLote(parcelas)
+  const total = Math.round((valor + correcao + multa + juros - desconto) * 100) / 100
+  return { valor, correcao, multa, juros, desconto, total }
+}
+
+export function valorTotalLote(parcelas: Parcela[]) {
+  return resumoValoresLote(parcelas).total
+}
 
 /** Converte data dd/mm/aaaa para Date local. */
 function parseDataBr(valor: string): Date | null {
@@ -160,7 +203,8 @@ export const beneficios: Beneficio[] = [
     nome: NOMES_BENEFICIOS[1],
     etapa: 'Reembolso',
     valor: 60000,
-    parcelas: gerarParcelas('Reembolso', 60, 1014.3, [1, 2026], 9, (n) => n === 10),
+    // Parcela 10: Pix/boleto; parcela 11: desconto em folha (demo)
+    parcelas: gerarParcelas('Reembolso', 60, 1014.3, [1, 2026], 9, (n) => n === 11),
   }),
   // Ajuda Mútua RB1 · elegível à prorrogação (demo — penúltima paga em 24/11/2026)
   criarBeneficio({

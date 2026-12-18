@@ -124,6 +124,12 @@
   font-size: 14px;
   line-height: 1;
   color: #505050;
+  transition: background-color 0.25s ease;
+}
+
+.beneficio.is-destacado .beneficio__row {
+  background: rgba(24, 123, 240, 0.1);
+  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .beneficio__contrato {

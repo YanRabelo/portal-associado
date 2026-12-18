@@ -142,9 +142,3 @@
   line-height: 1.5;
   color: var(--color-text);
 }
-
-.concessao-parcela__prev img {
-  display: block;
-  width: 14px;
-  height: 14px;
-}

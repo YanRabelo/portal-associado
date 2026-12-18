@@ -1,5 +1,5 @@
 .prorrogacao-info {
-  padding: 24px 20px;
+  padding: 16px 20px;
   background:
     linear-gradient(90deg, rgba(24, 123, 240, 0.08), rgba(24, 123, 240, 0.08)),
     var(--color-surface);
@@ -10,9 +10,9 @@
 
 .prorrogacao-info__content {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
   width: 100%;
 }
 
@@ -21,7 +21,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 4px;
 }
 
 .prorrogacao-info__heading {
@@ -42,45 +42,24 @@
   margin: 0;
   flex: 1;
   min-width: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--color-primary);
-}
-
-.prorrogacao-info__texts {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-left: 24px;
-  width: 100%;
 }
 
 .prorrogacao-info__text {
   margin: 0;
+  padding-left: 24px;
   font-size: 14px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--color-text);
-}
-
-.prorrogacao-info__text strong,
-.prorrogacao-info__prazo strong {
-  font-weight: 600;
-}
-
-.prorrogacao-info__prazo {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--color-text-muted);
 }
 
 .prorrogacao-info__actions {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
   flex-shrink: 0;
 }
 
@@ -88,25 +67,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-height: 40px;
-  padding: 12px 24px;
+  max-height: 36px;
+  padding: 10px 20px;
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.prorrogacao-info__btn--secondary {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.prorrogacao-info__btn--secondary:hover {
-  border-color: #cfcfcf;
-  background: #fafafa;
 }
 
 .prorrogacao-info__btn--primary {
@@ -125,18 +93,13 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 640px) {
   .prorrogacao-info__content {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .prorrogacao-info__actions {
-    flex-wrap: wrap;
-  }
-
   .prorrogacao-info__btn {
-    flex: 1;
-    min-width: 160px;
+    width: 100%;
   }
 }

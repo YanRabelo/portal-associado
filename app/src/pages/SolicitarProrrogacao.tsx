@@ -116,7 +116,7 @@ export function SolicitarProrrogacao({ beneficio, onClose, onContinuarAssinatura
               </div>
               <p className="solicitar-prorrogacao__orientacoes-obs">
                 Obs.: O não atendimento das orientações e falta de interação poderá ocasionar o
-                cancelamento da solicitação de benefício.
+                cancelamento da solicitação de prorrogação.
               </p>
             </div>
 

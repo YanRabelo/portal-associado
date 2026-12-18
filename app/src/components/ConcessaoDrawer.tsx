@@ -47,7 +47,6 @@ export function ConcessaoDrawer({ beneficio, onClose }: { beneficio: Beneficio; 
                 </div>
                 <div className="concessao-parcela__prev">
                   <span>
-                    <img src="/assets/icon-calendar-sm.svg" alt="" width={14} height={14} />
                     Prev. de pagamento
                   </span>
                   <strong>{p.data}</strong>
