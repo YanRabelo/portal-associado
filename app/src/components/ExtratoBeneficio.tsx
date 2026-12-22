@@ -3,17 +3,19 @@ import { ArrowLeft, ChevronDown, Mail, Printer, Send } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa'
 import {
   formatarMoeda,
+  valorTotalLote,
   valorTotalParcela,
   type Beneficio,
 } from '../data/beneficios'
+import { ASSOCIADO as ASSOCIADO_DEMO } from '../data/associado'
 import './ExtratoBeneficio.css'
 
 const ASSOCIADO = {
-  nome: 'Pedro Lauro Rodrigues Silva',
-  cpf: '098.293.303-01',
-  inscricao: '00023890',
-  tipo: 'Contribuinte',
-  email: 'pedro.lauro@gmail.com',
+  nome: ASSOCIADO_DEMO.nomeCompleto,
+  cpf: ASSOCIADO_DEMO.cpf,
+  inscricao: ASSOCIADO_DEMO.inscricao,
+  tipo: ASSOCIADO_DEMO.tipo,
+  email: ASSOCIADO_DEMO.email,
 }
 
 const DATA_CONCESSAO = '30/01/2026'
@@ -31,8 +33,15 @@ export function ExtratoBeneficio({
   const saldoLabel = beneficio.etapa === 'Reembolso' ? 'Valor a reembolsar' : 'Valor a receber'
   const totalValor = beneficio.parcelas.reduce((s, p) => s + p.valor, 0)
   const totalCorrecao = beneficio.parcelas.reduce((s, p) => s + p.correcao, 0)
+  const totalJuros = beneficio.parcelas.reduce((s, p) => s + p.juros, 0)
   const totalMulta = beneficio.parcelas.reduce((s, p) => s + p.multa, 0)
+  const totalDesconto = beneficio.parcelas.reduce((s, p) => s + p.desconto, 0)
   const totalGeral = beneficio.parcelas.reduce((s, p) => s + valorTotalParcela(p), 0)
+  const parcelasQuitacao = beneficio.parcelas.filter(
+    (p) => p.situacao === 'Aberto' || p.situacao === 'Em atraso',
+  )
+  const valorQuitacao =
+    beneficio.etapa === 'Reembolso' ? valorTotalLote(parcelasQuitacao) : beneficio.saldo
   const emitidoEm = new Date().toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -182,12 +191,14 @@ export function ExtratoBeneficio({
               <thead>
                 <tr>
                   <th>Parcelas</th>
-                  <th>Valor</th>
-                  <th>Correção</th>
-                  <th>Multa</th>
+                  <th>Valor da parcela</th>
+                  <th>Correção indexador</th>
+                  <th>Valor juros</th>
+                  <th>Valor multa</th>
+                  <th>Valor desconto</th>
                   <th>Vencimento</th>
                   <th>Pagamento</th>
-                  <th>Total</th>
+                  <th>Valor total</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,7 +207,9 @@ export function ExtratoBeneficio({
                     <td>{String(p.numero).padStart(2, '0')}</td>
                     <td>{formatarMoeda(p.valor)}</td>
                     <td>{formatarMoeda(p.correcao)}</td>
+                    <td>{formatarMoeda(p.juros)}</td>
                     <td>{formatarMoeda(p.multa)}</td>
+                    <td className="is-desconto">- {formatarMoeda(p.desconto)}</td>
                     <td>{p.data}</td>
                     <td>{p.pagamento ?? '—'}</td>
                     <td className="is-total">{formatarMoeda(valorTotalParcela(p))}</td>
@@ -209,26 +222,34 @@ export function ExtratoBeneficio({
           <div className="extrato__after">
             <p className="extrato__obs">
               Obs.: O valor para quitação na data de hoje é de{' '}
-              <strong>{formatarMoeda(beneficio.saldo)}</strong>. Para quitar o benefício, entre em
+              <strong>{formatarMoeda(valorQuitacao)}</strong>. Para quitar o benefício, entre em
               contato com a Mútua do seu Estado.
             </p>
 
             <div className="extrato__totais">
               <div className="extrato__totais-row">
-                <span>Valor:</span>
+                <span>Valor da parcela:</span>
                 <span>{formatarMoeda(totalValor)}</span>
               </div>
               <div className="extrato__totais-row">
-                <span>Correção:</span>
+                <span>Correção indexador:</span>
                 <span>{formatarMoeda(totalCorrecao)}</span>
               </div>
               <div className="extrato__totais-row">
-                <span>Multa:</span>
+                <span>Valor juros:</span>
+                <span>{formatarMoeda(totalJuros)}</span>
+              </div>
+              <div className="extrato__totais-row">
+                <span>Valor multa:</span>
                 <span>{formatarMoeda(totalMulta)}</span>
+              </div>
+              <div className="extrato__totais-row is-desconto">
+                <span>Valor desconto:</span>
+                <span>- {formatarMoeda(totalDesconto)}</span>
               </div>
               <div className="extrato__totais-divider" />
               <div className="extrato__totais-row is-total">
-                <span>Total:</span>
+                <span>Valor total:</span>
                 <strong>{formatarMoeda(totalGeral)}</strong>
               </div>
             </div>

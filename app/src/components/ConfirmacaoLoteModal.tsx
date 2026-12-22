@@ -65,7 +65,7 @@ export function ConfirmacaoLoteModal({
                 <span>
                   {parcelas.length === 1 ? 'Valor da parcela' : 'Valor das parcelas'}
                 </span>
-                <strong>{formatarMoeda(resumo.valor + resumo.correcao)}</strong>
+                <strong>{formatarMoeda(resumo.valor + resumo.correcao + resumo.juros)}</strong>
               </div>
               <div className="confirmacao-lote-row confirmacao-lote-row--desconto">
                 <span>Valor desconto</span>
@@ -81,7 +81,7 @@ export function ConfirmacaoLoteModal({
 
           <p className="confirmacao-lote-modal__nota">
             {parcelas.length > 1
-              ? '*Desconto de antecipação aplicado sobre a correção das parcelas antecipadas.'
+              ? '*Desconto de antecipação aplicado sobre as parcelas antecipadas.'
               : '*Será gerada uma cobrança com identificação da parcela selecionada.'}
           </p>
         </div>

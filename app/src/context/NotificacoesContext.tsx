@@ -8,7 +8,12 @@ import {
   type ReactNode,
 } from 'react'
 
-export type NotificacaoVariant = 'carta' | 'termo' | 'disponivel'
+export type NotificacaoVariant =
+  | 'termo'
+  | 'disponivel'
+  | 'assinatura_signatario'
+  | 'acompanhamento'
+  | 'efetivada'
 
 export type NotificacaoAssinatura = {
   id: string
@@ -21,6 +26,8 @@ export type NotificacaoAssinatura = {
   data: string | null
   /** Quando true, a notificação nasce já como visualizada. */
   historica?: boolean
+  signatarioNome?: string
+  papelSignatario?: 'testemunha' | 'composicao_renda'
 }
 
 type SetNotificacoesOpcoes = {

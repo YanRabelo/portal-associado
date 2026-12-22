@@ -11,30 +11,20 @@ type Etapa = {
 }
 
 function etapasPorSituacao(situacao: SituacaoProrrogacao | undefined): Etapa[] {
-  // em_analise → etapa atual "Análise da solicitação"
-  // aguardando_termo → etapa atual "Assinatura do Termo Aditivo"
-  const fase: 'carta' | 'analise' | 'termo' | 'efetivada' =
+  const fase: 'analise' | 'termo' | 'efetivada' =
     situacao === 'efetivada'
       ? 'efetivada'
-      : situacao === 'aguardando_termo'
+      : situacao === 'aguardando_termo' || situacao === 'aguardando_assinaturas'
         ? 'termo'
-        : situacao === 'em_analise'
-          ? 'analise'
-          : 'carta'
+        : 'analise'
 
-  const status = (ordem: 1 | 2 | 3 | 4 | 5): EtapaStatus => {
+  const status = (ordem: 1 | 2 | 3 | 4): EtapaStatus => {
     if (fase === 'efetivada') return 'concluida'
     if (fase === 'termo') {
-      if (ordem <= 3) return 'concluida'
-      if (ordem === 4) return 'atual'
-      return 'pendente'
-    }
-    if (fase === 'analise') {
       if (ordem <= 2) return 'concluida'
       if (ordem === 3) return 'atual'
       return 'pendente'
     }
-    // aguardando_assinatura / disponivel — ainda na carta
     if (ordem === 1) return 'concluida'
     if (ordem === 2) return 'atual'
     return 'pendente'
@@ -47,32 +37,24 @@ function etapasPorSituacao(situacao: SituacaoProrrogacao | undefined): Etapa[] {
       status: status(1),
     },
     {
-      titulo: 'Carta de Intenção de Prorrogação assinada',
-      descricao:
-        fase === 'carta'
-          ? 'Aguardando assinatura digital no Mútua Signer.'
-          : 'Assinatura digital confirmada pelo Mútua Signer.',
-      status: status(2),
-    },
-    {
       titulo: 'Análise da solicitação',
       descricao:
         fase === 'analise'
           ? 'A solicitação aguarda análise da Mútua.'
-          : fase === 'carta'
-            ? 'Inicia após o envio da solicitação.'
-            : 'Solicitação analisada e aprovada pela Mútua.',
-      status: status(3),
+          : 'Solicitação analisada e aprovada pela Mútua.',
+      status: status(2),
     },
     {
       titulo: 'Assinatura do Termo Aditivo',
       descricao:
         fase === 'termo'
-          ? 'Termo Aditivo disponível para assinatura no Mútua Signer.'
+          ? situacao === 'aguardando_assinaturas'
+            ? 'Aguardando assinatura das testemunhas e da composição de renda.'
+            : 'Termo Aditivo disponível para assinatura no Mútua Signer.'
           : fase === 'efetivada'
             ? 'Assinatura digital do Termo Aditivo confirmada.'
             : 'Será disponibilizado após a aprovação da solicitação.',
-      status: status(4),
+      status: status(3),
     },
     {
       titulo: 'Prorrogação efetivada',
@@ -80,7 +62,7 @@ function etapasPorSituacao(situacao: SituacaoProrrogacao | undefined): Etapa[] {
         fase === 'efetivada'
           ? 'O contrato foi atualizado com o novo prazo de parcelas.'
           : 'O contrato será atualizado após a assinatura do Termo Aditivo.',
-      status: status(5),
+      status: status(4),
     },
   ]
 }

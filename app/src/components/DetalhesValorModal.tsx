@@ -54,16 +54,16 @@ export function DetalhesValorModal({
                 <strong>{formatarMoeda(parcela.valor)}</strong>
               </div>
               <div className="detalhes-row">
-                <span>Valor correção</span>
+                <span>Correção indexador</span>
                 <strong>{formatarMoeda(parcela.correcao)}</strong>
-              </div>
-              <div className="detalhes-row">
-                <span>Valor multa</span>
-                <strong>{formatarMoeda(parcela.multa)}</strong>
               </div>
               <div className="detalhes-row">
                 <span>Valor juros</span>
                 <strong>{formatarMoeda(parcela.juros)}</strong>
+              </div>
+              <div className="detalhes-row">
+                <span>Valor multa</span>
+                <strong>{formatarMoeda(parcela.multa)}</strong>
               </div>
               <div className="detalhes-row detalhes-row--desconto">
                 <span>Valor desconto</span>

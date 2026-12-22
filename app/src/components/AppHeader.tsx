@@ -11,14 +11,21 @@ const navItems = [
   { label: 'Outros', icon: '/assets/nav-outros.svg', hasMenu: true },
 ]
 
-function tituloNotificacao(variant: NotificacaoAssinatura['variant']) {
-  if (variant === 'termo') return 'Assinatura do Termo Aditivo pendente'
-  if (variant === 'carta') return 'Assinatura da Carta de Intenção pendente'
+function tituloNotificacao(item: NotificacaoAssinatura) {
+  if (item.variant === 'termo') return 'Assinatura do Termo Aditivo pendente'
+  if (item.variant === 'acompanhamento') return 'Acompanhamento das assinaturas pendente'
+  if (item.variant === 'efetivada') return 'Prorrogação efetivada'
+  if (item.variant === 'assinatura_signatario') {
+    return item.papelSignatario === 'composicao_renda'
+      ? 'Composição de renda assinou o Termo Aditivo'
+      : 'Testemunha assinou o Termo Aditivo'
+  }
   return 'Prorrogação disponível'
 }
 
 function rotuloPrazo(variant: NotificacaoAssinatura['variant'], dataLimite: string) {
   if (variant === 'disponivel') return `Manifestar interesse até ${dataLimite}`
+  if (variant === 'assinatura_signatario' || variant === 'efetivada') return null
   return `Assinar até ${dataLimite}`
 }
 
@@ -37,13 +44,17 @@ function ListaNotificacoes({
     <ul className="notificacoes__lista">
       {items.map((item) => {
         const lida = isLida(item.id)
-        const isDisponivel = item.variant === 'disponivel'
+        const isInformativa =
+          item.variant === 'disponivel' ||
+          item.variant === 'efetivada' ||
+          item.variant === 'assinatura_signatario'
+        const prazo = item.dataLimite ? rotuloPrazo(item.variant, item.dataLimite) : null
         return (
           <li key={item.id}>
             <button
               type="button"
               className={`notificacoes__item${lida ? ' is-lida' : ''}${
-                isDisponivel ? ' is-disponivel' : ''
+                isInformativa ? ' is-disponivel' : ''
               }`}
               role="menuitem"
               onClick={() => {
@@ -57,7 +68,7 @@ function ListaNotificacoes({
               <span className="notificacoes__item-icon" aria-hidden>
                 <img
                   src={
-                    isDisponivel
+                    isInformativa
                       ? '/assets/icon-info-prorrogacao-notif.svg'
                       : '/assets/icon-info-notificacao.svg'
                   }
@@ -68,17 +79,13 @@ function ListaNotificacoes({
               </span>
               <span className="notificacoes__item-main">
                 <span className="notificacoes__item-top">
-                  <span className="notificacoes__item-title">{tituloNotificacao(item.variant)}</span>
+                  <span className="notificacoes__item-title">{tituloNotificacao(item)}</span>
                   {item.data && <time className="notificacoes__item-data">{item.data}</time>}
                 </span>
                 <span className="notificacoes__item-meta">
-                  {item.nome} · Contrato nº {item.contrato}
+                  {item.signatarioNome ?? item.nome} · Contrato nº {item.contrato}
                 </span>
-                {item.dataLimite && (
-                  <span className="notificacoes__item-prazo">
-                    {rotuloPrazo(item.variant, item.dataLimite)}
-                  </span>
-                )}
+                {prazo && <span className="notificacoes__item-prazo">{prazo}</span>}
               </span>
             </button>
           </li>

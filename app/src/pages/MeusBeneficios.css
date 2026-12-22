@@ -301,7 +301,8 @@
   white-space: nowrap;
 }
 
-.beneficio-menu__item img {
+.beneficio-menu__item img,
+.beneficio-menu__item svg {
   display: block;
   width: 16px;
   height: 16px;

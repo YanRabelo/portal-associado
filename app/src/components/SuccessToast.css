@@ -31,6 +31,11 @@
   flex-shrink: 0;
 }
 
+.success-toast--info .success-toast__icon,
+.success-toast--info .success-toast__progress {
+  background: #187bf0;
+}
+
 .success-toast__message {
   margin: 0;
   font-size: 14px;

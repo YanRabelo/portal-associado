@@ -306,7 +306,7 @@
 .extrato__table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 960px;
+  min-width: 1280px;
 }
 
 .extrato__table th {
@@ -337,6 +337,10 @@
 
 .extrato__table td.is-total {
   font-weight: 500;
+}
+
+.extrato__table td.is-desconto {
+  color: #167a3d;
 }
 
 .extrato__table tbody tr:nth-child(even) {
@@ -372,7 +376,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 240px;
+  width: 320px;
   margin-left: auto;
 }
 
@@ -392,6 +396,10 @@
 .extrato__totais-divider {
   height: 1px;
   background: #e5e5e5;
+}
+
+.extrato__totais-row.is-desconto {
+  color: #167a3d;
 }
 
 .extrato__totais-row.is-total {

@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, Info, X } from 'lucide-react'
 import './SuccessToast.css'
 
 type Props = {
   message: string
   durationMs?: number
+  variant?: 'success' | 'info'
   onClose: () => void
 }
 
-export function SuccessToast({ message, durationMs = 4000, onClose }: Props) {
+export function SuccessToast({
+  message,
+  durationMs = 4000,
+  variant = 'success',
+  onClose,
+}: Props) {
   const [closing, setClosing] = useState(false)
+  const isInfo = variant === 'info'
 
   useEffect(() => {
     const t = setTimeout(() => setClosing(true), durationMs)
@@ -24,12 +31,16 @@ export function SuccessToast({ message, durationMs = 4000, onClose }: Props) {
 
   return (
     <div
-      className={`success-toast${closing ? ' is-closing' : ''}`}
+      className={`success-toast${isInfo ? ' success-toast--info' : ''}${closing ? ' is-closing' : ''}`}
       role="status"
       aria-live="polite"
     >
       <span className="success-toast__icon" aria-hidden>
-        <Check size={14} strokeWidth={3} color="#fff" />
+        {isInfo ? (
+          <Info size={16} strokeWidth={2.25} color="#fff" />
+        ) : (
+          <Check size={14} strokeWidth={3} color="#fff" />
+        )}
       </span>
       <p className="success-toast__message">{message}</p>
       <button

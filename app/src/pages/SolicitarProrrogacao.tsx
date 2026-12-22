@@ -1,46 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  Bold,
-  CloudUpload,
-  Italic,
-  List,
-  ListOrdered,
-  Underline,
-} from 'lucide-react'
-import {
-  dataLimiteProrrogacao,
-  dataReconsiderarProrrogacao,
-  type Beneficio,
-} from '../data/beneficios'
+import { useEffect, useMemo, useState } from 'react'
+import { CampoAnexo } from '../components/CampoAnexo'
+import { type Beneficio } from '../data/beneficios'
+import { montarCartaProrrogacao } from '../data/cartaProrrogacao'
 import './SolicitarProrrogacao.css'
-
-const NOME_ASSOCIADO = 'Pedro Lauro'
-
-function textoCartaPadrao(beneficio: Beneficio) {
-  return [
-    `Eu, ${NOME_ASSOCIADO}, manifesto formalmente meu interesse na prorrogação do benefício ${beneficio.nome}, conforme as condições estabelecidas pela Mútua.`,
-    '',
-    'Declaro estar ciente de que a continuidade do benefício está condicionada à análise e aprovação da solicitação pela Diretoria, bem como à posterior formalização por meio de Termo Aditivo ao contrato original.',
-    '',
-    'Por ser esta a expressão da minha vontade, firmo a presente manifestação para os devidos fins.',
-  ].join('\n')
-}
 
 type Props = {
   beneficio: Beneficio
   onClose: () => void
-  onContinuarAssinatura?: () => void
+  onEnviar: () => void
 }
 
-export function SolicitarProrrogacao({ beneficio, onClose, onContinuarAssinatura }: Props) {
-  const [carta, setCarta] = useState(() => textoCartaPadrao(beneficio))
-  const [arquivoNome, setArquivoNome] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const dataDocs = dataReconsiderarProrrogacao(beneficio)
-  const dataSextaParcela = dataLimiteProrrogacao(beneficio)
+export function SolicitarProrrogacao({ beneficio, onClose, onEnviar }: Props) {
+  const [arquivo, setArquivo] = useState<File | null>(null)
+  const carta = useMemo(() => montarCartaProrrogacao(beneficio), [beneficio])
+  const podeEnviar = Boolean(arquivo)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -78,30 +51,102 @@ export function SolicitarProrrogacao({ beneficio, onClose, onContinuarAssinatura
       </section>
 
       <section className="solicitar-prorrogacao__content">
-        <aside className="solicitar-prorrogacao__sidebar">
-          <div className="solicitar-prorrogacao__importante">
-            <div className="solicitar-prorrogacao__importante-title">
-              <img src="/assets/icon-prorrogacao-importante.svg" alt="" width={14} height={14} />
-              <h2>Importante</h2>
-            </div>
-            <hr className="solicitar-prorrogacao__divider" />
-            <ul className="solicitar-prorrogacao__bullets">
-              <li>
-                Para solicitar a prorrogação do benefício, é necessário formalizar seu interesse e
-                assinar digitalmente a manifestação.
-              </li>
-              <li>A solicitação estará sujeita à análise e aprovação da Diretoria.</li>
-              <li>
-                A documentação deverá ser encaminhada à Mútua até{' '}
-                <strong>{dataDocs ?? 'a data limite'}</strong>, data limite para análise da
-                solicitação antes do depósito da 6° parcela, previsto para{' '}
-                <strong>{dataSextaParcela ?? 'a data prevista'}</strong>.
-              </li>
-            </ul>
-          </div>
-        </aside>
-
         <div className="solicitar-prorrogacao__main">
+          <section className="solicitar-prorrogacao__card">
+            <h2 className="solicitar-prorrogacao__card-title">Informações da prorrogação</h2>
+            <p className="solicitar-prorrogacao__carta-intro">Leia as informações abaixo.</p>
+
+            <article className="solicitar-prorrogacao__carta" aria-label="Carta de prorrogação">
+              <header className="solicitar-prorrogacao__carta-topo">
+                <p className="solicitar-prorrogacao__carta-org">{carta.mutuaRegional}</p>
+                <p className="solicitar-prorrogacao__carta-local">
+                  {carta.cidadeUf}, {carta.dataCarta}
+                </p>
+              </header>
+
+              <dl className="solicitar-prorrogacao__carta-meta">
+                <div>
+                  <dt>Processo nº</dt>
+                  <dd>{carta.processo}</dd>
+                </div>
+                <div>
+                  <dt>Ao(À) Sr.(a)</dt>
+                  <dd>{carta.nomeAssociado}</dd>
+                </div>
+                <div>
+                  <dt>Ref.</dt>
+                  <dd>Benefício Reembolsável Ajuda Mútua – RB1</dd>
+                </div>
+              </dl>
+
+              <p className="solicitar-prorrogacao__carta-saudacao">Caro(a) associado(a),</p>
+
+              <div className="solicitar-prorrogacao__carta-corpo">
+                <p>
+                  Informamos que no dia <strong>{carta.dataQuintaParcela}</strong> foi creditado em
+                  sua conta corrente a <strong>5ª parcela</strong> do benefício reembolsável que
+                  está sendo concedido mensalmente e cujo depósito da{' '}
+                  <strong>6ª e última parcela</strong> está previsto para o dia{' '}
+                  <strong>{carta.dataSextaParcela}</strong>.
+                </p>
+                <p>
+                  Por isso, é importante lembrarmos que na contratação inicial do benefício foi
+                  aplicada a cobertura da <strong>QQB (Quota de Quitação de Benefício)</strong> para
+                  o período de concessão (<strong>6 meses</strong>) e prevista a cobertura
+                  correspondente ao período de ressarcimento (<strong>12 meses</strong>), com os
+                  respectivos valores deduzidos da 1ª e da 6ª parcela do benefício.
+                </p>
+                <p>
+                  Portanto, o depósito da <strong>6ª parcela</strong>, com a devida dedução da QQB,
+                  caracteriza o encerramento da concessão e estabelece a condição para o início do
+                  ressarcimento do benefício, conforme cláusulas contratuais.
+                </p>
+                <p>
+                  Entretanto, vale salientar que há a prerrogativa do(a) associado(a), caso continue
+                  a situação de desemprego temporário, falta eventual de serviço ou invalidez
+                  temporária, requerer a continuidade deste benefício reembolsável. Considerando a
+                  solicitação de prorrogação já formalizada no sistema, deverão ser observados os
+                  pontos abaixo:
+                </p>
+
+                <ol className="solicitar-prorrogacao__carta-itens">
+                  <li>
+                    A solicitação de prorrogação por mais <strong>6 meses</strong> deverá ser
+                    instruída com a <strong>documentação atualizada</strong> que comprove a
+                    continuidade da situação motivadora e, após aprovação, formalizada mediante{' '}
+                    <strong>assinatura digital do termo aditivo</strong> ao contrato inicial;
+                  </li>
+                  <li>
+                    Para promover análise da Diretoria Regional, a solicitação e os documentos
+                    comprobatórios deverão estar na Mútua{' '}
+                    <strong>15 dias antes</strong> do prazo previsto para realização do depósito da
+                    6ª parcela;
+                  </li>
+                  <li>
+                    Aprovada a prorrogação, será deduzido da <strong>6ª parcela</strong> o valor
+                    equivalente à cobertura da QQB referente ao período adicional de concessão (6
+                    meses – continuidade do benefício). Na <strong>12ª parcela</strong> será
+                    deduzida a QQB que garante a cobertura durante o novo período de ressarcimento
+                    (24 meses);
+                  </li>
+                  <li>
+                    A prorrogação torna sem efeito a cobertura da QQB referente ao encerramento do
+                    ciclo inicial de 6 meses, passando o ressarcimento do benefício prorrogado a
+                    ocorrer mensalmente pelo dobro do prazo total de recebimento, conforme
+                    regulamento vigente.
+                  </li>
+                </ol>
+
+                <p>
+                  Dessa forma, o processo seguirá para conferência documental e análise da Diretoria
+                  Regional, ressaltando que, na ausência de aprovação ou da documentação exigida no
+                  prazo estabelecido, o benefício será{' '}
+                  <strong>encerrado normalmente após o crédito da 6ª parcela</strong>.
+                </p>
+              </div>
+            </article>
+          </section>
+
           <section className="solicitar-prorrogacao__card">
             <h2 className="solicitar-prorrogacao__card-title">Documentos necessários</h2>
 
@@ -120,86 +165,12 @@ export function SolicitarProrrogacao({ beneficio, onClose, onContinuarAssinatura
               </p>
             </div>
 
-            <div className="solicitar-prorrogacao__file">
-              <div className="solicitar-prorrogacao__file-info">
-                <img src="/assets/icon-prorrogacao-file.svg" alt="" width={20} height={20} />
-                <div>
-                  <p className="solicitar-prorrogacao__file-name">
-                    Documentação de ausência de renda <span aria-hidden>*</span>
-                  </p>
-                  <p className="solicitar-prorrogacao__file-status">
-                    {arquivoNome ?? 'Nenhum arquivo anexado'}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="solicitar-prorrogacao__anexar"
-                onClick={() => fileRef.current?.click()}
-              >
-                <CloudUpload size={16} strokeWidth={2} aria-hidden />
-                Anexar
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                className="solicitar-prorrogacao__file-input"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => {
-                  const file = e.target.files?.[0]
-                  setArquivoNome(file ? file.name : null)
-                }}
-              />
-            </div>
-          </section>
-
-          <section className="solicitar-prorrogacao__card">
-            <h2 className="solicitar-prorrogacao__card-title">Carta de Intenção de Prorrogação</h2>
-            <p className="solicitar-prorrogacao__carta-intro">
-              Registre sua intenção de prorrogar o contrato {beneficio.nome.replace(' - ', ' ')}
-            </p>
-
-            <div className="solicitar-prorrogacao__editor">
-              <div className="solicitar-prorrogacao__toolbar" aria-hidden>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <Bold size={14} strokeWidth={2.5} />
-                </button>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <Underline size={14} strokeWidth={2.5} />
-                </button>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <Italic size={14} strokeWidth={2.5} />
-                </button>
-                <span className="solicitar-prorrogacao__tool-divider" />
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <AlignLeft size={14} strokeWidth={2.5} />
-                </button>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <AlignCenter size={14} strokeWidth={2.5} />
-                </button>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <AlignRight size={14} strokeWidth={2.5} />
-                </button>
-                <span className="solicitar-prorrogacao__tool-divider" />
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <List size={14} strokeWidth={2.5} />
-                </button>
-                <button type="button" className="solicitar-prorrogacao__tool" tabIndex={-1}>
-                  <ListOrdered size={14} strokeWidth={2.5} />
-                </button>
-              </div>
-              <textarea
-                className="solicitar-prorrogacao__textarea"
-                value={carta}
-                onChange={(e) => setCarta(e.target.value)}
-                rows={9}
-                aria-label="Carta de Intenção de Prorrogação"
-              />
-            </div>
-            <p className="solicitar-prorrogacao__carta-nota">
-              *O conteúdo informado será utilizado para gerar a Carta de Intenção que deverá ser
-              assinada digitalmente.
-            </p>
+            <CampoAnexo
+              label="Documentação de ausência de renda"
+              required
+              arquivo={arquivo}
+              onChange={setArquivo}
+            />
           </section>
 
           <footer className="solicitar-prorrogacao__actions">
@@ -211,16 +182,13 @@ export function SolicitarProrrogacao({ beneficio, onClose, onContinuarAssinatura
               Cancelar
             </button>
             <div className="solicitar-prorrogacao__actions-right">
-              <button type="button" className="solicitar-prorrogacao__btn solicitar-prorrogacao__btn--draft">
-                <img src="/assets/icon-prorrogacao-salvar.svg" alt="" width={16} height={16} />
-                Salvar Rascunho
-              </button>
               <button
                 type="button"
                 className="solicitar-prorrogacao__btn solicitar-prorrogacao__btn--primary"
-                onClick={() => onContinuarAssinatura?.()}
+                disabled={!podeEnviar}
+                onClick={onEnviar}
               >
-                Confirmar e continuar para assinatura
+                Enviar solicitação
               </button>
             </div>
           </footer>
