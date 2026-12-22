@@ -48,6 +48,8 @@ Colunas, nesta ordem:
 
 Pagamento vazio aparece como `—`. Desconto aparece com sinal de menos.
 
+Em tela larga, a tabela cabe no card e a coluna **Valor total** aparece junto das demais. Em tela estreita, a tabela rola na horizontal até essa coluna.
+
 Os valores da linha são os mesmos de **Detalhes do valor**. No `1320001/2026`, a parcela 10 mostra R$ 1.000,00, R$ 178,50, R$ 255,00 e total R$ 1.433,50.
 
 ## Totais
