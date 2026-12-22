@@ -60,7 +60,7 @@ const MENU_ACOMPANHAMENTO = {
 } as const
 
 const MENU_CANCELAR = {
-  label: 'Cancelar solicitação',
+  label: 'Cancelar prorrogação',
   icon: '/assets/icon-menu-cancelar.svg',
 } as const
 

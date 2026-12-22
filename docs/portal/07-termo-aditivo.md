@@ -56,9 +56,9 @@ Ao confirmar **Assinar** no modal de signatários:
 - **Assinar** continua visível enquanto o associado não estiver marcado como assinado. Esse segundo **Assinar** abre o Signer de novo e marca o associado como **Assinado**.
 - **Acompanhar assinaturas**
 - **Detalhes da prorrogação**
-- **Cancelar solicitação**, enquanto o associado não estiver marcado como assinado
+- **Cancelar prorrogação**, enquanto o associado não estiver marcado como assinado
 
-Depois que o associado é marcado como assinado, **Assinar** e **Cancelar solicitação** saem do menu.
+Depois que o associado é marcado como assinado, **Assinar** e **Cancelar prorrogação** saem do menu.
 
 ## Acompanhamento
 

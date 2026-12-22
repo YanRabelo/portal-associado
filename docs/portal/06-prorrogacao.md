@@ -81,7 +81,7 @@ A recusa tira o contrato do aviso e do menu de solicitação. A situação da pr
 Menu:
 
 - **Detalhes da prorrogação**
-- **Cancelar solicitação**
+- **Cancelar prorrogação**
 
 Não há **Assinar** neste estado.
 
@@ -104,7 +104,7 @@ Quatro etapas:
 
 Regra do demo: fechar os detalhes enquanto a situação é `em_analise` avança o contrato para `aguardando_termo`. Sem abrir e fechar os detalhes, o Termo não é liberado.
 
-## Cancelar solicitação
+## Cancelar prorrogação
 
 Disponível em `em_analise`, `aguardando_termo` e em `aguardando_assinaturas` enquanto o associado ainda não estiver marcado como assinado.
 
@@ -114,7 +114,7 @@ Modal **Cancelar solicitação de prorrogação?**
 - Rodapé: `*Você ainda pode reconsiderar até 09/12/2026.`
 - O texto do modal diz que uma nova solicitação pode ser iniciada enquanto o prazo estiver disponível; no demo atual o menu de solicitar não volta depois do cancelamento
 
-Em `efetivada`, **Cancelar solicitação** não aparece.
+Em `efetivada`, **Cancelar prorrogação** não aparece.
 
 ## Efetivação no contrato
 
